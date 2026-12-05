@@ -130,7 +130,7 @@ export function BundleProposal({ myTeamId, teams, onDone }) {
     <HowItWorks title="¿Cómo funciona un acuerdo compuesto?">
       <p>Arma varios traspasos y trueques entre 3 o más clubes en un solo paquete. Tu club tiene que estar en él.</p>
       <p>Cada pieza cumple las reglas de siempre: precio entre 0,7× y 1,25× del valor de Transfermarkt, el que se va libre solo se canjea, nadie prometido. El saldo se mira por lo que cada club pone neto en todo el paquete.</p>
-      <p>No se mueve nada hasta que acepten todos los presis. Si uno lo rechaza, se cae entero. Al cerrarse sigue las reglas de los preacuerdos.</p>
+      <p>No se mueve nada hasta que acepten todos los presis. Si uno lo rechaza, se cae entero. Al cerrarse, la plata y los jugadores se mueven al tiro; si hay un torneo en curso, los jugadores se mueven cuando termina.</p>
     </HowItWorks>
     {pieces.map((piece, index) => <PieceEditor key={piece.key} piece={piece} index={index} teams={clubs}
       onChange={next => setPieces(list => list.map(item => (item.key === piece.key ? next : item)))}
