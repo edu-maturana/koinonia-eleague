@@ -122,7 +122,6 @@ function Honours({ history, club }) {
 
 function AllTimeTable({ history, club }) {
   const [phase, setPhase] = useState('league');
-  const [era, setEra] = useState('all');
   const [order, setOrder] = useState('points');
   const seasonOf = useMemo(() => new Map(history.editions.map(edition => [edition.id, edition])), [history]);
   const rows = useMemo(() => {
@@ -131,7 +130,6 @@ function AllTimeTable({ history, club }) {
       const edition = seasonOf.get(split.tournamentId);
       if (!edition) continue;
       if (phase === 'league' && split.stage !== 'league') continue;
-      if (era === 'v11' && (edition.season ?? 0) < 11) continue;
       const row = map.get(split.teamId) ?? { teamId: split.teamId, editions: new Set(), played: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0, points: 0 };
       if (split.stage === 'league') row.editions.add(split.tournamentId);
       for (const key of ['played', 'wins', 'draws', 'losses', 'gf', 'ga', 'points']) row[key] += split[key];
@@ -139,11 +137,10 @@ function AllTimeTable({ history, club }) {
     }
     const score = row => (order === 'ppg' ? row.points / Math.max(1, row.played) : row.points);
     return [...map.values()].sort((a, b) => score(b) - score(a) || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
-  }, [history, seasonOf, phase, era, order]);
+  }, [history, seasonOf, phase, order]);
   return <Card title="TABLA HISTÓRICA" className="history-card">
     <div className="history-filters">
       <Toggle value={phase} onChange={setPhase} options={[['league', 'Fase regular'], ['all', 'Con playoffs y copa']]} label="Qué partidos"/>
-      <Toggle value={era} onChange={setEra} options={[['all', 'Todas las ediciones'], ['v11', 'Desde la v11']]} label="Desde cuándo"/>
       <Toggle value={order} onChange={setOrder} options={[['points', 'Por puntos'], ['ppg', 'Por promedio']]} label="Orden"/>
     </div>
     <div className="table-scroll"><table className="history-table history-alltime">
