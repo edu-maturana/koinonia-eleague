@@ -260,6 +260,7 @@ a.form-chip.is-E:hover { color: #11120e; }
 .hub-form small { color: var(--c-ink-muted); font: 600 var(--fs-xs)/1 var(--font-ui); letter-spacing: .6px; }
 .league-table .form-column { width: 112px; }
 .league-table .form-head, .league-table .form-cell { white-space: nowrap; }
+.league-table .form-inline { display: none; }
 .form-legend { margin: 6px 0 0; color: #625d4e; font: 500 11px/1.35 var(--font-ui); letter-spacing: .3px; }
 .form-legend b { color: #062764; }
 .playoff-legend .legend-withdrawn::before { background: repeating-linear-gradient(45deg, #b4a990 0 3px, transparent 3px 6px); }
@@ -267,10 +268,18 @@ a.form-chip.is-E:hover { color: #11120e; }
 .tournament-main .standings-workspace-panel > .playoff-legend, .tournament-main .standings-workspace-panel > .form-legend { padding: 0 10px; }
 .tournament-main .standings-workspace-panel > .form-legend:last-child { padding-bottom: 10px; }
 @media (max-width: 560px) {
-  /* Las columnas G…DG se esconden: su <col> también, o siguen reservando el ancho y la fila queda corta. El club se lleva lo que sobra. */
-  .tournament-main .league-table.has-form col.stat-column { display: none; }
-  .tournament-main .league-table.has-form th:nth-child(2), .tournament-main .league-table.has-form td:nth-child(2) { width: 100%; }
-  .league-table .form-column { width: 84px; }
+  /* Misma tabla que en la home: # Equipo PJ G E P DG PTS. GF y GC se esconden y la forma pasa debajo del nombre del club. */
+  .tournament-main .league-table { table-layout: fixed; }
+  .tournament-main .league-table col.stat-column, .tournament-main .league-table col.form-column, .tournament-main .league-table .form-head, .tournament-main .league-table .form-cell { display: none; }
+  .tournament-main .league-table th:nth-child(7), .tournament-main .league-table td:nth-child(7),
+  .tournament-main .league-table th:nth-child(8), .tournament-main .league-table td:nth-child(8) { display: none; }
+  .tournament-main .league-table th:nth-child(1), .tournament-main .league-table td:nth-child(1) { width: 26px; }
+  .tournament-main .league-table th:nth-child(n+3):nth-child(-n+6), .tournament-main .league-table td:nth-child(n+3):nth-child(-n+6) { width: 26px; }
+  .tournament-main .league-table th:nth-child(9), .tournament-main .league-table td:nth-child(9) { width: 36px; }
+  .tournament-main .league-table th:nth-child(10), .tournament-main .league-table td:nth-child(10) { width: 34px; }
+  .tournament-main .league-table td:nth-child(2) { display: table-cell; }
+  .tournament-main .league-table th, .tournament-main .league-table td { padding-right: 2px; padding-left: 2px; }
+  .tournament-main .league-table .form-inline { display: block; margin-top: 3px; }
   .form-chips { gap: 1px; }
   .form-chip { width: 15px; height: 16px; font-size: 10px; }
 }

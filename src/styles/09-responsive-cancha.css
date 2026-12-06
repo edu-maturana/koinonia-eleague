@@ -532,6 +532,11 @@
   .trophy-stars.dense .trophy-double { gap: 2px; padding: 2px 3px; margin: -3px 0; }
   .trophy-list li { gap: 6px; }
 }
+/* Con muchos títulos las estrellas no se salen del panel: la fila se desliza hacia el lado. */
+@media (max-width: 560px) {
+  .trophy-stars { flex: 0 1 auto; max-width: 58%; justify-content: flex-start; overflow-x: auto; padding-bottom: 3px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .trophy-star { flex: 0 0 auto; }
+}
 .calendar-cup-day { border-color: #b18b16; background: linear-gradient(#fff4cc, #fffaf0); }
 
 /* Leyenda de las medias de las cartas de la cancha. */
