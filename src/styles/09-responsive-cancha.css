@@ -532,10 +532,16 @@
   .trophy-stars.dense .trophy-double { gap: 2px; padding: 2px 3px; margin: -3px 0; }
   .trophy-list li { gap: 6px; }
 }
-/* Con muchos títulos las estrellas no se salen del panel: la fila se desliza hacia el lado. */
+/* Con muchos títulos salen todos: si no caben junto al club, bajan a una segunda línea (alineados a la derecha) y se reparten en las filas que hagan falta. */
 @media (max-width: 560px) {
-  .trophy-stars { flex: 0 1 auto; max-width: 58%; justify-content: flex-start; overflow-x: auto; padding-bottom: 3px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-  .trophy-star { flex: 0 0 auto; }
+  .trophy-list li { flex-wrap: wrap; row-gap: 4px; }
+  .trophy-stars, .trophy-stars.dense { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; margin-left: auto; row-gap: 4px; justify-content: flex-end; }
+  .trophy-stars.dense { gap: 3px; }
+  .trophy-stars.dense .trophy-star { min-width: 20px; }
+  .trophy-stars.dense .trophy-koi svg { width: 24px; height: 24px; }
+  .trophy-stars.dense .trophy-gg svg { width: 16px; height: 22px; }
+  .trophy-stars.dense .trophy-star small { font-size: 10px; }
+  .trophy-stars.dense .trophy-double { gap: 3px; padding: 2px 4px; }
 }
 .calendar-cup-day { border-color: #b18b16; background: linear-gradient(#fff4cc, #fffaf0); }
 
