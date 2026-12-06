@@ -63,8 +63,9 @@ export function buildShowcase(clubs, titleLists) {
 const CUP_ICON = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v4a6 6 0 0 1-12 0V3zM6 5H3v2a4 4 0 0 0 4 4M18 5h3v2a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg>;
 
 /** Trofeo grande de una competición con cuántas veces la ganó el club; el detalle de cada título va en el title. */
-function TrophyCount({ kind, stars }) {
-  if (!stars.length) return null;
+function TrophyCount({ kind, stars, reserve = false }) {
+  // Sin títulos de esa competición: si otro club sí tiene, se deja el casillero vacío para que las columnas queden alineadas.
+  if (!stars.length) return reserve ? <span className={`trophy-count trophy-count--${kind} is-empty`} aria-hidden="true"/> : null;
   const label = kind === 'gg' ? 'Copa Grande Giocatore' : 'Koinonia E-League';
   return <span className={`trophy-count trophy-count--${kind}`} title={`${label}: ${stars.map(star => star.text).join(', ')}`} aria-label={`${stars.length} ${kind === 'gg' ? `Copa${stars.length === 1 ? '' : 's'} GG` : `liga${stars.length === 1 ? '' : 's'}`}`}>
     {kind === 'gg' ? GG_TROPHY_ICON : LEAGUE_TROPHY_ICON}<b aria-hidden="true">×{stars.length}</b></span>;
@@ -91,6 +92,7 @@ export function TrophyCase({ teams = [] }) {
   const tourRows = buildTourShowcase(clubs, Array.isArray(tours.data) ? tours.data : []);
   if (!rows.length && !tourRows.length) return null;
   const shown = tab === 'tours' ? tourRows : rows;
+  const anyCup = rows.some(row => row.stars.some(star => star.cup));
   return <section className="score-panel trophy-panel"><h2>VITRINA <span className="trophy-tabs" role="tablist" aria-label="Qué campeones ver">
       <button type="button" role="tab" aria-selected={tab === 'leagues'} className={tab === 'leagues' ? 'active' : ''} onClick={() => setTab('leagues')}>CAMPEONATOS</button>
       <button type="button" role="tab" aria-selected={tab === 'tours'} className={tab === 'tours' ? 'active' : ''} onClick={() => setTab('tours')}>GIRAS</button>
@@ -106,7 +108,7 @@ export function TrophyCase({ teams = [] }) {
       <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span className="trophy-club"><b>{club.name}</b><Editions items={items}/></span></EntityLink>
       <span className="trophy-counts" aria-label={`${stars.length} título${stars.length === 1 ? '' : 's'}`}>
         <TrophyCount kind="koi" stars={stars.filter(star => !star.cup)}/>
-        <TrophyCount kind="gg" stars={stars.filter(star => star.cup)}/>
+        <TrophyCount kind="gg" stars={stars.filter(star => star.cup)} reserve={anyCup}/>
       </span>
     </li>)}</ul>
   </section>;
