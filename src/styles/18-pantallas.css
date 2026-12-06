@@ -582,7 +582,7 @@ a.tile:focus-visible, button.tile:focus-visible { outline: 3px solid var(--c-yel
 @media (max-width: 900px) { .match-center-duo { grid-template-columns: 1fr; } }
 
 /* Partido de la fecha y hitos a la vista (Inicio). */
-.highlights-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp-3, 12px); margin: var(--sp-3, 12px) 0; }
+.highlights-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--sp-3, 12px); margin: var(--sp-3, 12px) 0; }
 .home-news .highlights-row { padding: 0 var(--sp-3, 12px); }
 .motd-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp-2, 8px); padding: 10px 6px; color: var(--c-ink); text-decoration: none; background: var(--c-gold-bg); }
 .motd-match:hover { background: var(--c-paper-deep); }

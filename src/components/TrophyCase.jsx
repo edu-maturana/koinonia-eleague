@@ -81,20 +81,22 @@ export function TrophyCase({ teams = [] }) {
   const tourRows = buildTourShowcase(clubs, Array.isArray(tours.data) ? tours.data : []);
   if (!rows.length && !tourRows.length) return null;
   const shown = tab === 'tours' ? tourRows : rows;
+  // Casilleros que ocupa el club con más títulos (un doblete suma medio más por su recuadro): fija el tamaño de todos los trofeos.
+  const slots = Math.max(6, ...rows.map(row => row.stars.length + row.items.filter(item => item.double).length * 0.5));
   return <section className="score-panel trophy-panel"><h2>VITRINA <span className="trophy-tabs" role="tablist" aria-label="Qué campeones ver">
       <button type="button" role="tab" aria-selected={tab === 'leagues'} className={tab === 'leagues' ? 'active' : ''} onClick={() => setTab('leagues')}>CAMPEONATOS</button>
       <button type="button" role="tab" aria-selected={tab === 'tours'} className={tab === 'tours' ? 'active' : ''} onClick={() => setTab('tours')}>GIRAS</button>
     </span></h2>
     {tab === 'tours' && !tourRows.length && <p className="trophy-empty">AÚN NO HAY CAMPEONES DE GIRA.</p>}
-    <ul className="trophy-list">{tab === 'tours' ? tourRows.map(({ club, cups }) => <li key={club.id}>
+    <ul className={`trophy-list${tab === 'tours' ? '' : ' is-titles'}`} style={tab === 'tours' ? undefined : { '--n': slots }}>{tab === 'tours' ? tourRows.map(({ club, cups }) => <li key={club.id}>
       <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span>{club.name}</span></EntityLink>
-      <span className="trophy-stars" aria-label={`${cups.length} gira${cups.length === 1 ? '' : 's'} ganada${cups.length === 1 ? '' : 's'}`}>{cups.map(cup =>
+      <span className="trophy-stars is-tours" aria-label={`${cups.length} gira${cups.length === 1 ? '' : 's'} ganada${cups.length === 1 ? '' : 's'}`}>{cups.map(cup =>
         <span key={cup.id} className="trophy-star trophy-cup" title={`${cup.name}${cup.season ? ` · ${cup.season}` : ''}`}>
           {CUP_ICON}
           <small>{tourShortName(cup.name)}</small></span>)}</span>
     </li>) : shown.map(({ club, stars, items }) => <li key={club.id}>
       <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span>{club.name}</span></EntityLink>
-      <span className={`trophy-stars${items.length >= 9 ? ' dense dense-xl' : items.length >= 6 ? ' dense' : ''}`} aria-label={`${stars.length} título${stars.length === 1 ? '' : 's'}`}>{items.map(item => item.double
+      <span className="trophy-stars" aria-label={`${stars.length} título${stars.length === 1 ? '' : 's'}`}>{items.map(item => item.double
         ? <span key={item.double[0].id} className="trophy-double" title={`DOBLETE: ${item.double[0].name} y ${item.double[1].name}`}>
           {item.double.map(star => <Star key={star.id} star={star}/>)}</span>
         : <Star key={item.star.id} star={item.star}/>)}</span>
