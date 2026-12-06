@@ -532,18 +532,24 @@
   .trophy-stars.dense .trophy-double { gap: 2px; padding: 2px 3px; margin: -3px 0; }
   .trophy-list li { gap: 6px; }
 }
-/* Con muchos títulos salen todos: si no caben junto al club, bajan a una segunda línea (alineados a la derecha) y se reparten en las filas que hagan falta. */
+/* Todo en una sola línea, sin quiebres: cuantos más trofeos, más chicos, para que quepan al lado del nombre del club. */
 @media (max-width: 560px) {
-  .trophy-list li { flex-wrap: wrap; row-gap: 4px; }
-  .trophy-stars { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; margin-left: auto; row-gap: 4px; justify-content: flex-end; }
-  /* 6 o más: línea propia, alineados a la izquierda bajo el nombre (escudo 26px + espacio 8px), y si pasan de una fila siguen ordenados. */
-  .trophy-stars.dense { flex: 1 1 100%; justify-content: flex-start; margin: 0; padding-left: 34px; }
-  .trophy-stars.dense { gap: 3px; }
-  .trophy-stars.dense .trophy-star { min-width: 20px; }
-  .trophy-stars.dense .trophy-koi svg { width: 24px; height: 24px; }
-  .trophy-stars.dense .trophy-gg svg { width: 16px; height: 22px; }
-  .trophy-stars.dense .trophy-star small { font-size: 10px; }
-  .trophy-stars.dense .trophy-double { gap: 3px; padding: 2px 4px; }
+  .trophy-list li { flex-wrap: nowrap; gap: 6px; }
+  .trophy-stars, .trophy-stars.dense { flex: 0 0 auto; flex-wrap: nowrap; max-width: none; margin: 0; padding: 0; justify-content: flex-end; }
+  .trophy-stars.dense { gap: 2px; }
+  .trophy-stars.dense .trophy-star { min-width: 17px; }
+  .trophy-stars.dense .trophy-star svg { width: 17px; height: 16px; }
+  .trophy-stars.dense .trophy-cup svg { width: 16px; height: 16px; }
+  .trophy-stars.dense .trophy-koi svg { width: 17px; height: 17px; }
+  .trophy-stars.dense .trophy-gg svg { width: 11px; height: 16px; }
+  .trophy-stars.dense .trophy-star small { font-size: 8.5px; }
+  .trophy-stars.dense .trophy-double { gap: 2px; padding: 2px 3px; }
+  .trophy-stars.dense-xl { gap: 1px; }
+  .trophy-stars.dense-xl .trophy-star { min-width: 14px; }
+  .trophy-stars.dense-xl .trophy-star svg, .trophy-stars.dense-xl .trophy-cup svg, .trophy-stars.dense-xl .trophy-koi svg { width: 14px; height: 14px; }
+  .trophy-stars.dense-xl .trophy-gg svg { width: 9px; height: 14px; }
+  .trophy-stars.dense-xl .trophy-star small { font-size: 7.5px; letter-spacing: 0; }
+  .trophy-stars.dense-xl .trophy-double { gap: 1px; padding: 2px; }
 }
 .calendar-cup-day { border-color: #b18b16; background: linear-gradient(#fff4cc, #fffaf0); }
 
