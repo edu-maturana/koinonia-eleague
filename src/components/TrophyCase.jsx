@@ -62,13 +62,23 @@ export function buildShowcase(clubs, titleLists) {
 
 const CUP_ICON = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v4a6 6 0 0 1-12 0V3zM6 5H3v2a4 4 0 0 0 4 4M18 5h3v2a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg>;
 
-function Star({ star }) {
-  return <span className={`trophy-star ${star.cup ? 'trophy-gg' : 'trophy-koi'}`} title={star.name}>
-    {star.cup ? GG_TROPHY_ICON : LEAGUE_TROPHY_ICON}
-    <small>{star.text}</small></span>;
+/** Trofeo grande de una competición con cuántas veces la ganó el club; el detalle de cada título va en el title. */
+function TrophyCount({ kind, stars }) {
+  if (!stars.length) return null;
+  const label = kind === 'gg' ? 'Copa Grande Giocatore' : 'Koinonia E-League';
+  return <span className={`trophy-count trophy-count--${kind}`} title={`${label}: ${stars.map(star => star.text).join(', ')}`} aria-label={`${stars.length} ${kind === 'gg' ? `Copa${stars.length === 1 ? '' : 's'} GG` : `liga${stars.length === 1 ? '' : 's'}`}`}>
+    {kind === 'gg' ? GG_TROPHY_ICON : LEAGUE_TROPHY_ICON}<b aria-hidden="true">×{stars.length}</b></span>;
 }
 
-// Vitrina del inicio: cada campeón con una estrella por título de liga (LT, v1, v2…) y una copa dorada por Copa Grande Giocatore (GG1, GG2…).
+/** Las ediciones ganadas, en orden; el doblete (liga y copa de la misma temporada) va junto y en dorado. */
+function Editions({ items }) {
+  return <span className="trophy-editions">{items.map(item => item.double
+    ? <i key={item.double[0].id} className="is-double" title={`DOBLETE: ${item.double[0].name} y ${item.double[1].name}`}>{item.double[0].text}+{item.double[1].text}</i>
+    : <i key={item.star.id} className={item.star.cup ? 'is-cup' : ''} title={item.star.name}>{item.star.text}</i>)}</span>;
+}
+
+// Vitrina del inicio: cada campeón con un trofeo grande por competición y cuántas veces la ganó (liga ×7, Copa GG ×4); debajo del
+// nombre, las ediciones (LT, v6…, GG1…) con el doblete en dorado. Escala a cualquier cantidad de títulos sin achicar nada.
 export function TrophyCase({ teams = [] }) {
   const clubs = teams.filter(team => team.kind === 'club' || team.kind == null);
   const key = clubs.map(team => team.id).join(',');
@@ -81,25 +91,23 @@ export function TrophyCase({ teams = [] }) {
   const tourRows = buildTourShowcase(clubs, Array.isArray(tours.data) ? tours.data : []);
   if (!rows.length && !tourRows.length) return null;
   const shown = tab === 'tours' ? tourRows : rows;
-  // Casilleros que ocupa el club con más títulos (un doblete suma medio más por su recuadro): fija el tamaño de todos los trofeos.
-  const slots = Math.max(6, ...rows.map(row => row.stars.length + row.items.filter(item => item.double).length * 0.5));
   return <section className="score-panel trophy-panel"><h2>VITRINA <span className="trophy-tabs" role="tablist" aria-label="Qué campeones ver">
       <button type="button" role="tab" aria-selected={tab === 'leagues'} className={tab === 'leagues' ? 'active' : ''} onClick={() => setTab('leagues')}>CAMPEONATOS</button>
       <button type="button" role="tab" aria-selected={tab === 'tours'} className={tab === 'tours' ? 'active' : ''} onClick={() => setTab('tours')}>GIRAS</button>
     </span></h2>
     {tab === 'tours' && !tourRows.length && <p className="trophy-empty">AÚN NO HAY CAMPEONES DE GIRA.</p>}
-    <ul className={`trophy-list${tab === 'tours' ? '' : ' is-titles'}`} style={tab === 'tours' ? undefined : { '--n': slots }}>{tab === 'tours' ? tourRows.map(({ club, cups }) => <li key={club.id}>
+    <ul className={`trophy-list${tab === 'tours' ? '' : ' is-titles'}`}>{tab === 'tours' ? tourRows.map(({ club, cups }) => <li key={club.id}>
       <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span>{club.name}</span></EntityLink>
       <span className="trophy-stars is-tours" aria-label={`${cups.length} gira${cups.length === 1 ? '' : 's'} ganada${cups.length === 1 ? '' : 's'}`}>{cups.map(cup =>
         <span key={cup.id} className="trophy-star trophy-cup" title={`${cup.name}${cup.season ? ` · ${cup.season}` : ''}`}>
           {CUP_ICON}
           <small>{tourShortName(cup.name)}</small></span>)}</span>
     </li>) : shown.map(({ club, stars, items }) => <li key={club.id}>
-      <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span>{club.name}</span></EntityLink>
-      <span className="trophy-stars" aria-label={`${stars.length} título${stars.length === 1 ? '' : 's'}`}>{items.map(item => item.double
-        ? <span key={item.double[0].id} className="trophy-double" title={`DOBLETE: ${item.double[0].name} y ${item.double[1].name}`}>
-          {item.double.map(star => <Star key={star.id} star={star}/>)}</span>
-        : <Star key={item.star.id} star={item.star}/>)}</span>
+      <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span className="trophy-club"><b>{club.name}</b><Editions items={items}/></span></EntityLink>
+      <span className="trophy-counts" aria-label={`${stars.length} título${stars.length === 1 ? '' : 's'}`}>
+        <TrophyCount kind="koi" stars={stars.filter(star => !star.cup)}/>
+        <TrophyCount kind="gg" stars={stars.filter(star => star.cup)}/>
+      </span>
     </li>)}</ul>
   </section>;
 }

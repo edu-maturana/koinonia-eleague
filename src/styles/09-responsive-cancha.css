@@ -521,20 +521,29 @@
 /* Giras: pocas por club, con el nombre de la gira; si no caben, bajan alineadas a la derecha en vez de salirse. */
 .trophy-stars.is-tours { flex: 0 1 auto; flex-wrap: wrap; row-gap: 4px; }
 
-/*
- * Títulos de liga y Copa GG: siempre en una sola línea al lado del club y siempre dentro del panel, en cualquier ancho
- * (barra lateral de escritorio, tablet o celular). Cada trofeo ocupa un casillero (--slot) que se calcula con el ancho real
- * de la fila (unidades de contenedor) y la cantidad de trofeos del club que más tiene (--n, la pone TrophyCase en la lista):
- * así todas las filas usan el mismo tamaño y al nombre del club le quedan al menos 130px. Tope 24px, piso 12px.
- */
-.trophy-list.is-titles li { container-type: inline-size; flex-wrap: nowrap; gap: 8px; }
-.trophy-list.is-titles .trophy-stars { --slot: clamp(12px, calc((100cqi - 130px) / var(--n, 6)), 24px); gap: 0; }
-.trophy-list.is-titles .trophy-star { flex: 0 0 var(--slot); width: var(--slot); min-width: 0; }
-.trophy-list.is-titles .trophy-koi svg { width: calc(var(--slot) - 2px); height: auto; }
-.trophy-list.is-titles .trophy-gg svg { width: calc(var(--slot) * .6); height: auto; }
-.trophy-list.is-titles .trophy-star small { max-width: none; overflow: visible; font-size: clamp(7px, calc(var(--slot) * .44), 10px); letter-spacing: 0; white-space: nowrap; }
-/* Doblete: liga y copa de la misma temporada, juntas en un recuadro dorado. El margen negativo evita que haga más alta la fila. */
-.trophy-double { display: flex; margin: -3px 0; padding: 2px; border: 1.5px solid #b18b16; border-radius: 8px; background: linear-gradient(#fff4cc, #ffe9a3); }
+/* Campeonatos: escudo, nombre con sus ediciones debajo y, a la derecha, un trofeo grande por competición con la cantidad. */
+.trophy-list.is-titles li { gap: 10px; padding: 8px 4px; }
+.trophy-list.is-titles .trophy-team { align-items: center; gap: 10px; }
+.trophy-list.is-titles .trophy-team .team-mark { width: 32px; height: 32px; flex-basis: 32px; }
+.trophy-list.is-titles .trophy-club, .trophy-list.is-titles .trophy-editions { overflow: visible; white-space: normal; }
+.trophy-club { display: grid; gap: 4px; min-width: 0; }
+.trophy-club b { overflow: hidden; font: 600 16px/1.1 'Roboto Condensed', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.trophy-editions { display: flex; flex-wrap: wrap; gap: 3px; }
+.trophy-editions i { padding: 2px 4px 1px; border: 1px solid #c9bd9f; border-radius: 3px; color: #062764; background: #f6efdc; font: 600 10.5px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .2px; }
+.trophy-editions i.is-cup { color: #3d3d4e; background: #eceaf0; border-color: #bdbac8; }
+.trophy-editions i.is-double { color: #5a3d00; background: linear-gradient(#fff4cc, #ffe39a); border-color: #b18b16; }
+.trophy-counts { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
+.trophy-count { display: inline-flex; align-items: center; gap: 2px; }
+.trophy-count svg { display: block; width: 34px; height: 34px; overflow: visible; filter: drop-shadow(0 1px 0 #0002); }
+.trophy-count--gg svg { width: 22px; height: 30px; }
+.trophy-count b { color: #062764; font: 400 21px/1 'Anton', sans-serif; letter-spacing: .3px; }
+.trophy-team:hover .trophy-club b { color: #a90020; }
+@media (max-width: 380px) {
+  .trophy-counts { gap: 6px; }
+  .trophy-count svg { width: 28px; height: 28px; }
+  .trophy-count--gg svg { width: 19px; height: 26px; }
+  .trophy-count b { font-size: 18px; }
+}
 .calendar-cup-day { border-color: #b18b16; background: linear-gradient(#fff4cc, #fffaf0); }
 
 /* Leyenda de las medias de las cartas de la cancha. */
