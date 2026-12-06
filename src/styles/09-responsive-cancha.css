@@ -535,7 +535,9 @@
 /* Con muchos títulos salen todos: si no caben junto al club, bajan a una segunda línea (alineados a la derecha) y se reparten en las filas que hagan falta. */
 @media (max-width: 560px) {
   .trophy-list li { flex-wrap: wrap; row-gap: 4px; }
-  .trophy-stars, .trophy-stars.dense { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; margin-left: auto; row-gap: 4px; justify-content: flex-end; }
+  .trophy-stars { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; margin-left: auto; row-gap: 4px; justify-content: flex-end; }
+  /* 6 o más: línea propia, alineados a la izquierda bajo el nombre (escudo 26px + espacio 8px), y si pasan de una fila siguen ordenados. */
+  .trophy-stars.dense { flex: 1 1 100%; justify-content: flex-start; margin: 0; padding-left: 34px; }
   .trophy-stars.dense { gap: 3px; }
   .trophy-stars.dense .trophy-star { min-width: 20px; }
   .trophy-stars.dense .trophy-koi svg { width: 24px; height: 24px; }
