@@ -621,3 +621,13 @@ a.news-read-more { display: inline-block; text-decoration: none; }
   .standings-home-table .table-team-link { gap: 5px; }
   .standings-home-table .live-team-tag { display: none; }
 }
+/* Menú "JUGAR DE" al tocar un titular: los puestos de su zona con la media que tendría, coloreados por aptitud. */
+.pitch-position-picker { position: absolute; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 5px 6px; border: 2px solid var(--yellow, #ffd42a); border-radius: 6px; background: #0b1230f2; box-shadow: 0 6px 16px #000a; white-space: nowrap; }
+.pitch-position-picker small { margin-right: 2px; color: #ffd42a; font: 600 10px/1 'Oswald', sans-serif; letter-spacing: .6px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.pitch-position-picker button { display: grid; place-items: center; min-width: 44px; min-height: 40px; padding: 4px 6px; border: 0; border-radius: 4px; color: #fff; background: #ffffff1f; font: 600 13px/1 'Oswald', sans-serif; cursor: pointer; }
+.pitch-position-picker button b { margin-top: 3px; font-size: 15px; }
+.pitch-position-picker button.level-1 { color: #111; background: #ffd42a; }
+.pitch-position-picker button.level-2 { background: #a90020; }
+.pitch-position-picker button:hover:not(:disabled) { outline: 2px solid #fff; }
+.pitch-position-picker button.current { outline: 3px solid #fff; cursor: default; }
+.pitch-position-picker button:disabled:not(.current) { opacity: .5; cursor: default; }
