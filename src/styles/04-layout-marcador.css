@@ -25,7 +25,7 @@
 }
 
 @media (max-width: 560px) {
-  .match-sidebar, .team-grid { grid-template-columns: 1fr; }
+  .match-sidebar, .team-grid { grid-template-columns: minmax(0, 1fr); }
   .news-card { grid-template-columns: 1fr; }
   .news-artwork { min-height: 165px; }
   .news-detail-modal .news-artwork-scoreline { --news-score-size: clamp(36px, 14vw, 56px); gap: clamp(8px, 2vw, 18px); padding: 4px 6px; }

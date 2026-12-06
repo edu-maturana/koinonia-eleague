@@ -602,3 +602,23 @@ a.news-read-more { display: inline-block; text-decoration: none; }
 .pitch-zone.level-1 { color: #111; background: #ffd42a; }
 .pitch-zone.level-2 { background: #a90020; box-shadow: 0 0 0 2px #fff; }
 .pitch-zone.current { outline: 3px solid #fff; opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+/* La barra lateral nunca ensancha la página: las columnas se encogen y la tabla se acomoda al ancho. */
+.match-sidebar > *, .standings-home-panel { min-width: 0; max-width: 100%; }
+.standings-home-table td:nth-child(2) { overflow: hidden; }
+.standings-home-table .mobile-stat { display: none; }
+/* En el celular la tabla va detallada (PJ G E P GF:GC PTS), sin tener que voltear el teléfono. */
+@media (max-width: 560px) {
+  .standings-home-table { table-layout: fixed; }
+  .standings-home-table .mobile-stat { display: table-cell; }
+  .standings-home-table .desktop-stat { display: none; }
+  .standings-home-table th:nth-child(1), .standings-home-table td:nth-child(1) { width: 26px; }
+  .standings-home-table th:nth-child(3), .standings-home-table td:nth-child(3) { width: 26px; }
+  .standings-home-table th:nth-child(n+4):nth-child(-n+6), .standings-home-table td:nth-child(n+4):nth-child(-n+6) { width: 22px; }
+  .standings-home-table th:nth-child(7), .standings-home-table td:nth-child(7) { width: 46px; }
+  .standings-home-table th:nth-child(9), .standings-home-table td:nth-child(9) { width: 34px; }
+  .standings-home-table th, .standings-home-table td { padding-right: 2px; padding-left: 2px; }
+  .standings-home-table td { font-size: 14px; }
+  .standings-home-table .team-mark { width: 20px; height: 20px; flex-basis: 20px; }
+  .standings-home-table .table-team-link { gap: 5px; }
+  .standings-home-table .live-team-tag { display: none; }
+}
