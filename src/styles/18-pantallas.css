@@ -602,3 +602,27 @@ a.tile:focus-visible, button.tile:focus-visible { outline: 3px solid var(--c-yel
 .milestones b i { font-style: normal; }
 .milestones small { font: 500 var(--fs-xs)/1.25 var(--font-ui); color: var(--c-ink-muted); }
 .milestones .team-mark { width: 26px; height: 26px; flex-basis: 26px; }
+
+/* Escudo protagonista en la ficha del club: grande, con halo del color del club, sobresale por abajo encima de la franja
+   y se repite gigante de fondo como marca de agua. El lápiz de editar solo aparece al pasar el mouse (en táctil, siempre). */
+.club-screen .screen-head { overflow: visible; align-items: center; }
+.club-screen .screen-head > :not(.club-crest-watermark) { position: relative; z-index: 1; }
+.club-screen .screen-head > .screen-corner { position: absolute; z-index: 2; }
+.club-crest-watermark { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.club-crest-watermark .club-crest-watermark-mark { position: absolute; top: 50%; right: 4%; width: 420px; height: 420px; transform: translateY(-50%) rotate(-12deg); opacity: .07; object-fit: contain; font-size: 300px; line-height: 420px; text-align: center; filter: grayscale(.3); }
+.club-screen .screen-crest { width: 168px; height: 168px; margin: 0 0 calc(-1 * (var(--sp-4) + 6px + 14px)); }
+.club-screen .screen-crest::before { content: ''; position: absolute; inset: -18%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--club-primary) 55%, #fff 20%) 0%, transparent 68%); opacity: .8; }
+.club-screen .screen-crest .club-crest { width: 168px; height: 168px; font-size: 120px; filter: drop-shadow(4px 6px 0 rgba(0, 0, 0, .45)) drop-shadow(0 0 18px rgba(0, 0, 0, .35)); }
+.club-screen .screen-crest .club-crest-edit { right: 6px; bottom: 18px; width: 28px; height: 28px; font-size: 15px; opacity: 0; transition: opacity .15s; }
+.club-screen .screen-crest:hover .club-crest-edit, .club-screen .screen-crest .club-crest-edit:focus-visible { opacity: 1; }
+@media (hover: none) { .club-screen .screen-crest .club-crest-edit { opacity: .9; } }
+@media (max-width: 900px) {
+  .club-screen .screen-crest, .club-screen .screen-crest .club-crest { width: 112px; height: 112px; font-size: 80px; }
+  .club-screen .screen-crest { margin: 0; }
+  .club-crest-watermark .club-crest-watermark-mark { width: 300px; height: 300px; right: -40px; font-size: 210px; line-height: 300px; }
+}
+@media (max-width: 560px) {
+  .club-screen .screen-head { flex-direction: column; align-items: center; text-align: center; }
+  .club-screen .screen-head-copy { flex-basis: auto; }
+  .club-screen .club-strip { justify-content: center; }
+}

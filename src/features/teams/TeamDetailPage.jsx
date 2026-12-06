@@ -956,7 +956,11 @@ export function TeamDetailPage({ team, teams = [], tournaments = [], squad, stan
     <span>{loadError.status === 404 ? 'Puede que el enlace esté mal o que el club ya no esté en la liga.' : loadError.message}</span>
     {loadError.status === 404 ? <button onClick={() => (onBack ? onBack() : (window.location.hash = '#/equipos'))}>← VER TODOS LOS CLUBES</button> : <button onClick={onRetry}>REINTENTAR</button>}</div></main>;
   if (loading || !team) return <main className="screen"><div className="arcade-state">Cargando el club…</div></main>;
-  const hero = <div className="club-crest-wrap screen-crest" style={{ '--club-primary': colors.primary ?? '#062764' }}><TeamMark team={team} className="club-crest"/>{canEdit && <button type="button" className="club-crest-edit" onClick={() => setCrestEditorOpen(true)} aria-label="Editar escudo y nombre del club" title="Editar escudo y nombre">✎</button>}</div>;
+  // El escudo es lo más importante de la ficha: va grande, con un halo del color del club, y repetido de fondo como marca de agua.
+  const hero = <>
+    <span className="club-crest-watermark" aria-hidden="true"><TeamMark team={team} className="club-crest-watermark-mark"/></span>
+    <div className="club-crest-wrap screen-crest" style={{ '--club-primary': colors.primary ?? '#062764' }}><TeamMark team={team} className="club-crest"/>{canEdit && <button type="button" className="club-crest-edit" onClick={() => setCrestEditorOpen(true)} aria-label="Editar escudo y nombre del club" title="Editar escudo y nombre">✎</button>}</div>
+  </>;
   const isMine = isPresidentOf(team.id);
   // La franja del banner alterna los tres colores del club: primario, secundario y terciario (si no los tiene, los de la liga).
   const stripe = { '--stripe-a': colors.primary ?? 'var(--c-red)', '--stripe-b': colors.secondary ?? colors.primary ?? 'var(--c-yellow)', '--stripe-c': colors.tertiary ?? colors.secondary ?? 'var(--c-red)' };
