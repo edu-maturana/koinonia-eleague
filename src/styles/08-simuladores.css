@@ -621,13 +621,41 @@ a.news-read-more { display: inline-block; text-decoration: none; }
   .standings-home-table .table-team-link { gap: 5px; }
   .standings-home-table .live-team-tag { display: none; }
 }
-/* Menú "JUGAR DE" al tocar un titular: los puestos de su zona con la media que tendría, coloreados por aptitud. */
-.pitch-position-picker { position: absolute; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 5px 6px; border: 2px solid var(--yellow, #ffd42a); border-radius: 6px; background: #0b1230f2; box-shadow: 0 6px 16px #000a; white-space: nowrap; }
-.pitch-position-picker small { margin-right: 2px; color: #ffd42a; font: 600 10px/1 'Oswald', sans-serif; letter-spacing: .6px; writing-mode: vertical-rl; transform: rotate(180deg); }
-.pitch-position-picker button { display: grid; place-items: center; min-width: 44px; min-height: 40px; padding: 4px 6px; border: 0; border-radius: 4px; color: #fff; background: #ffffff1f; font: 600 13px/1 'Oswald', sans-serif; cursor: pointer; }
-.pitch-position-picker button b { margin-top: 3px; font-size: 15px; }
-.pitch-position-picker button.level-1 { color: #111; background: #ffd42a; }
-.pitch-position-picker button.level-2 { background: #a90020; }
-.pitch-position-picker button:hover:not(:disabled) { outline: 2px solid #fff; }
-.pitch-position-picker button.current { outline: 3px solid #fff; cursor: default; }
-.pitch-position-picker button:disabled:not(.current) { opacity: .5; cursor: default; }
+/* Menú "JUGAR DE" al tocar un titular: los puestos de su zona con la media y la aptitud que tendría. Solo cambia el
+   puesto; la carta no se mueve. Panel oscuro con borde amarillo, flecha hacia la carta y fichas grandes y tocables. */
+.pitch-position-picker { --arrow-x: 50%; position: absolute; z-index: 40; width: max-content; max-width: calc(100% - 12px); padding: 8px 10px 9px; border: 2px solid #ffd42a; border-radius: 8px; color: #fff;
+  background: linear-gradient(180deg, #16204a, #0b1230); box-shadow: 0 10px 28px #000b, 0 0 0 1px #0008; animation: pitch-picker-in .14s ease-out; }
+.pitch-position-picker.below { transform: translate(-50%, 12px); }
+.pitch-position-picker.above { transform: translate(-50%, calc(-100% - 12px)); }
+.pitch-position-picker::before { content: ''; position: absolute; left: var(--arrow-x); width: 12px; height: 12px; border: 2px solid #ffd42a; background: #16204a; transform: translateX(-50%) rotate(45deg); }
+.pitch-position-picker.below::before { top: -8px; border-right: 0; border-bottom: 0; }
+.pitch-position-picker.above::before { bottom: -8px; border-top: 0; border-left: 0; background: #0b1230; }
+@keyframes pitch-picker-in { from { opacity: 0; margin-top: 4px; } to { opacity: 1; margin-top: 0; } }
+.pitch-position-picker header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; padding-right: 22px; }
+.pitch-position-picker header small { color: #ffd42a; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: 1.2px; }
+.pitch-position-picker header b { overflow: hidden; font: 500 15px/1 'Oswald', sans-serif; letter-spacing: .3px; text-overflow: ellipsis; white-space: nowrap; }
+.pitch-position-close { position: absolute; top: 5px; right: 6px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; color: #c9d6f2; background: transparent; font-size: 13px; line-height: 1; cursor: pointer; }
+.pitch-position-close:hover { color: #fff; background: #ffffff1f; }
+.pitch-position-options { display: flex; gap: 6px; }
+.pitch-position-options button { position: relative; display: grid; justify-items: center; gap: 3px; min-width: 62px; padding: 7px 6px 6px; border: 2px solid transparent; border-radius: 6px; color: #fff;
+  background: #ffffff14; cursor: pointer; transition: background .12s, transform .12s, border-color .12s; }
+.pitch-position-options button:hover:not(:disabled) { border-color: #ffffffb0; transform: translateY(-2px); }
+.pitch-position-options button:disabled { opacity: .55; cursor: default; }
+.pitch-position-code { font: 600 14px/1 'Oswald', sans-serif; letter-spacing: .5px; }
+.pitch-position-options strong { font: 400 24px/1 var(--font-display); letter-spacing: .5px; }
+.pitch-position-options i { font: 500 10px/1 'Roboto Condensed', sans-serif; font-style: normal; letter-spacing: .2px; text-transform: uppercase; opacity: .85; white-space: nowrap; }
+.pitch-position-options .level-2 { background: linear-gradient(180deg, #c3002a, #8a001b); }
+.pitch-position-options .level-1 { color: #1a1300; background: linear-gradient(180deg, #ffe066, #e9b800); }
+.pitch-position-options .level-0 { color: #d7def0; }
+.pitch-position-options button.current { border-color: #fff; box-shadow: 0 0 0 2px #ffd42a, 0 0 14px #ffd42a88; }
+.pitch-position-options button.current i { font-weight: 700; opacity: 1; }
+.pitch-position-picker p { max-width: 330px; margin: 7px 0 0; color: #c9d6f2; font: 400 12px/1.3 'Roboto Condensed', sans-serif; text-transform: none; }
+.pitch-position-picker p b { color: #ffd42a; }
+/* En la carta, el puesto elegido a mano lleva un punto amarillo. */
+.pitch-card.chosen-position .pitch-card-stats small::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 2px; border-radius: 50%; background: #ffd42a; vertical-align: 2px; }
+@media (max-width: 560px) {
+  .pitch-position-options { gap: 4px; }
+  .pitch-position-options button { min-width: 50px; padding: 6px 3px 5px; }
+  .pitch-position-options strong { font-size: 22px; }
+  .pitch-position-options i { font-size: 9px; }
+}

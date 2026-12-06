@@ -80,71 +80,41 @@ export function fieldPositionAt(point, natural) {
   return best?.slot ?? natural;
 }
 
-// Para elegir el puesto tocando al jugador (como en el PES): cada punto de una grilla de la cancha con el puesto que le
-// toca, solo si lo gana con holgura (1 unidad), para que el redondeo al guardar o el desempate no lo cambien.
-let positionGrid = null;
-function getPositionGrid() {
-  if (positionGrid) return positionGrid;
-  positionGrid = [];
-  for (let x = 5; x <= 95; x += 1) for (let y = 6; y <= 94; y += 1) {
-    let best = null;
-    let second = null;
-    for (const [slot, sx, sy] of ALL_SLOTS) {
-      const distance = Math.hypot(x - sx, y - sy);
-      if (!best || distance < best.distance) { if (best && best.slot !== slot) second = best; best = { slot, distance }; }
-      else if (slot !== best.slot && (!second || distance < second.distance)) second = { slot, distance };
-    }
-    if (second && second.distance - best.distance < 1) continue;
-    positionGrid.push({ x, y, slot: best.slot });
-  }
-  return positionGrid;
-}
-
-// Elegir el puesto tocando al jugador, como en el PES: la cancha se divide en franjas (y chica = ataque; la mitad de
-// cancha es y = 50) y carriles, y cada zona ofrece solo sus puestos lógicos: al medio MC o MCD, un poco más arriba
-// MO o MC, atrás DEC. Elegido uno, la carta va al punto más cercano donde el servidor ya la lee en ese puesto, sin salir
-// de la franja del puesto: un DEC no queda cerca de la mitad, un MCD no pasa a campo rival y un MO no queda detrás de ella.
-const PICK_BANDS = { DC: [0, 26], SD: [16, 27], EXI: [0, 34], EXD: [0, 34], MO: [24, 40], MC: [36, 52], MDI: [30, 56], MDD: [30, 56], MCD: [52, 64], LI: [40, 100], LD: [40, 100], DEC: [64, 100] };
+// Menú "Jugar de" al tocar un titular, como en el PES: cambia solo el puesto, el jugador no se mueve. La cancha se divide
+// en franjas (y chica = ataque; la mitad de cancha es y = 50) y carriles, y cada zona ofrece solo sus puestos lógicos:
+// al medio MC o MCD, un poco más arriba MO o MC, atrás DEC. El puesto elegido se guarda aparte (chosenPosition) y manda
+// sobre el automático hasta que el jugador se mueva de lugar o salga a la banca.
 const ZONE_ROWS = [['ataque', 27], ['media-alta', 46], ['media', 56], ['media-baja', 64], ['defensa', 101]];
 const ZONE_CHOICES = {
-  ataque: { izq: ['EXI'], centro: ['DC', 'SD', 'MO'], der: ['EXD'] },
+  ataque: { izq: ['EXI', 'MDI'], centro: ['DC', 'SD', 'MO'], der: ['EXD', 'MDD'] },
   'media-alta': { izq: ['EXI', 'MDI'], centro: ['SD', 'MO', 'MC'], der: ['EXD', 'MDD'] },
-  media: { izq: ['MDI', 'LI'], centro: ['MC', 'MCD'], der: ['MDD', 'LD'] },
-  'media-baja': { izq: ['LI', 'MDI'], centro: ['MCD', 'DEC'], der: ['LD', 'MDD'] },
-  defensa: { izq: ['LI', 'DEC'], centro: ['DEC', 'MCD'], der: ['LD', 'DEC'] },
+  media: { izq: ['MDI', 'LI'], centro: ['MO', 'MC', 'MCD'], der: ['MDD', 'LD'] },
+  'media-baja': { izq: ['LI', 'MDI'], centro: ['MC', 'MCD', 'DEC'], der: ['LD', 'MDD'] },
+  defensa: { izq: ['LI', 'DEC'], centro: ['MCD', 'DEC'], der: ['LD', 'DEC'] },
 };
+// De ataque a defensa y de izquierda a derecha, como se leen en la cancha.
+const PICK_ORDER = ['EXI', 'DC', 'SD', 'EXD', 'MO', 'MDI', 'MC', 'MDD', 'MCD', 'LI', 'DEC', 'LD', 'PT'];
 export function pitchZoneAt(point) {
   const row = ZONE_ROWS.find(([, limit]) => point.y < limit)[0];
   const lane = point.x < 24 ? 'izq' : point.x > 76 ? 'der' : 'centro';
   return { row, lane };
 }
 
-// Opciones de puesto para un titular donde está parado: las de su zona más el puesto en el que ya juega (marcado), cada
-// una con el punto adonde iría. Ordenadas de ataque a defensa, como se ven en la cancha. El arquero no tiene menú.
-export function positionChoices(point, natural) {
-  const current = fieldPositionAt(point, natural);
-  if (current === 'PT') return [];
+// Opciones del menú para un titular parado en `point`: las de su zona, más el puesto automático (el de su ubicación) y
+// el que tenga elegido. Cada una dice si es la actual y si es la automática. El arquero no tiene menú.
+export function positionChoices(point, natural, chosen = null) {
+  const auto = fieldPositionAt(point, natural);
+  if (auto === 'PT') return [];
+  const current = chosen ?? auto;
   const { row, lane } = pitchZoneAt(point);
-  const wanted = [...new Set([current, ...ZONE_CHOICES[row][lane]])];
-  const choices = [];
-  for (const position of wanted) {
-    if (position === current) { choices.push({ position, x: point.x, y: point.y, current: true }); continue; }
-    const [from, to] = PICK_BANDS[position] ?? [0, 100];
-    let best = null;
-    for (const cell of getPositionGrid()) {
-      if (cell.slot !== position || cell.y < from || cell.y > to) continue;
-      const distance = Math.hypot(cell.x - point.x, cell.y - point.y);
-      if (!best || distance < best.distance) best = { position, x: cell.x, y: cell.y, distance };
-    }
-    if (best) choices.push(best);
-  }
-  return choices.sort((a, b) => a.y - b.y || a.x - b.x);
+  const codes = new Set([auto, current, ...ZONE_CHOICES[row][lane]]);
+  return PICK_ORDER.filter(code => codes.has(code)).map(position => ({ position, current: position === current, auto: position === auto }));
 }
 
 // El jugador tal como rinde donde está parado: su puesto de cancha y la media que le da eFootballDB en ese puesto
 // (con DT si el club lo tiene). Sin media por puesto (carta sin stats) queda con la de siempre.
-export function playerAtPosition(player, point) {
-  const slot = fieldPositionAt(point, player.position);
+export function playerAtPosition(player, point, chosen = player.chosenPosition) {
+  const slot = chosen ?? fieldPositionAt(point, player.position);
   const overall = player.overallByPosition?.[slot];
   if (overall == null) return { ...player, fieldPosition: player.position, naturalPosition: player.position };
   return { ...player, fieldPosition: slot, naturalPosition: player.position, position: slot, overall, overallWithCoach: player.overallWithCoachByPosition?.[slot] ?? overall };

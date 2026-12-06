@@ -638,7 +638,10 @@ function SquadValueSimulator({ team, squad, balance }) {
   });
   const moveOnPitch = updates => setSimulatedRoster(current => current.map(item => {
     const update = updates.find(candidate => String(candidate.id) === idOf(item));
-    return update ? { ...item, pitchX: update.x, pitchY: update.y } : item;
+    if (!update) return item;
+    // Moverlo de lugar vuelve al puesto automático; el menú "Jugar de" cambia solo el puesto (sin x/y).
+    const moved = update.x != null ? { pitchX: update.x, pitchY: update.y } : {};
+    return { ...item, ...moved, chosenPosition: 'chosenPosition' in update ? update.chosenPosition : update.x != null ? null : item.chosenPosition };
   }));
   const reorderBench = bench => setSimulatedRoster(current => [...current.filter(item => item.section === 'starters'), ...bench]);
   const setPrice = (player, value) => setSimulatedRoster(current => current.map(item => idOf(item) === idOf(player)

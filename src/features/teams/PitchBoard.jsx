@@ -74,22 +74,42 @@ function PitchZones({ player, at, projection }) {
   })}</div>;
 }
 
-// Al tocar un titular (como en el PES): los puestos de la zona donde está, con la media que tendría en cada uno.
-// Elegir uno corre la carta lo justo para que juegue ahí. Va pegado a la carta: abajo, o arriba si está muy abajo.
-function PositionPicker({ player, at, anchor, disabled, onPick }) {
-  const options = positionChoices(at, player.position);
+// Menú "Jugar de" al tocar un titular (como en el PES): los puestos lógicos de la zona donde está, con la media y la
+// aptitud que tendría en cada uno. Elegir uno cambia solo el puesto; el jugador queda donde está. Va pegado a la carta,
+// abajo o arriba si está muy abajo, con una flecha que la apunta aunque el menú se corra para no salirse de la cancha.
+const APTITUDE = ['Fuera de puesto', 'Aceptable', 'Natural'];
+const APTITUDE_SHORT = ['Fuera', 'Aceptable', 'Natural'];
+function PositionPicker({ player, at, chosen, anchor, disabled, onPick, onClose }) {
+  const box = useRef(null);
+  const [shift, setShift] = useState(0);
+  const options = positionChoices(at, player.position, chosen);
+  useLayoutEffect(() => {
+    const element = box.current;
+    const field = element?.offsetParent;
+    if (!element || !field || !anchor) return;
+    const half = element.offsetWidth / 2;
+    const margin = 6;
+    setShift(Math.min(Math.max(anchor.x, half + margin), field.clientWidth - half - margin) - anchor.x);
+  }, [anchor?.x, options.length]);
   if (!anchor || options.length < 2) return null;
-  const style = anchor.above ? { left: anchor.x, top: anchor.top, transform: 'translate(-50%, calc(-100% - 8px))' } : { left: anchor.x, top: anchor.bottom, transform: 'translate(-50%, 8px)' };
-  return <div className="pitch-position-picker" style={style} role="group" aria-label={`Puesto de ${shortPlayerName(player)}`} onPointerDown={event => event.stopPropagation()}>
-    <small>JUGAR DE</small>
-    {options.map(option => {
-      const level = player.positionLevels?.[option.position] ?? (option.position === player.position ? 2 : 0);
-      const overall = player.overallWithCoachByPosition?.[option.position] ?? player.overallByPosition?.[option.position];
-      const isCurrent = Boolean(option.current);
-      return <button type="button" key={option.position} className={`level-${level} ${isCurrent ? 'current' : ''}`} disabled={disabled || isCurrent} aria-pressed={isCurrent} onClick={() => onPick(option)}>
-        {option.position}{overall != null && <b>{overall}</b>}
-      </button>;
-    })}
+  const auto = options.find(option => option.auto)?.position;
+  const style = { left: anchor.x + shift, top: anchor.above ? anchor.top : anchor.bottom, '--arrow-x': `calc(50% - ${shift}px)` };
+  return <div ref={box} className={`pitch-position-picker ${anchor.above ? 'above' : 'below'}`} style={style} role="dialog" aria-label={`Puesto de ${shortPlayerName(player)}`}
+    onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+    <header><small>JUGAR DE</small><b>{shortPlayerName(player)}</b><button type="button" className="pitch-position-close" onClick={onClose} aria-label="Cerrar">✕</button></header>
+    <div className="pitch-position-options">
+      {options.map(option => {
+        const level = player.positionLevels?.[option.position] ?? (option.position === player.position ? 2 : 0);
+        const overall = player.overallWithCoachByPosition?.[option.position] ?? player.overallByPosition?.[option.position];
+        return <button type="button" key={option.position} className={`level-${level} ${option.current ? 'current' : ''}`} disabled={disabled} aria-pressed={option.current}
+          title={`${option.position}: ${APTITUDE[level]}${option.auto ? ' · el que le toca por su ubicación' : ''}`} onClick={() => option.current ? onClose() : onPick(option.position === auto ? null : option.position)}>
+          <span className="pitch-position-code">{option.position}</span>
+          <strong>{overall ?? '—'}</strong>
+          <i>{option.current ? '✓ Actual' : APTITUDE_SHORT[level]}</i>
+        </button>;
+      })}
+    </div>
+    <p>{chosen && chosen !== auto ? <>Elegido a mano. Por su ubicación sería <b>{auto}</b>; si lo mueves, vuelve a ese.</> : 'El jugador no se mueve: solo cambia su puesto.'}</p>
   </div>;
 }
 
@@ -97,12 +117,12 @@ const openPlayer = player => { window.location.hash = `/jugadores/${encodeURICom
 
 // Carta al estilo eFootballDB: media y posición a la izquierda, foto a la derecha
 // sobre los colores del club y el nombre en una franja inferior.
-function PitchCard({ player, selected, swappable, editing, style, onPointerDown, onPointerMove, onPointerUp, onClick, bench, isNew, highlighted, mark }) {
+function PitchCard({ player, selected, swappable, editing, style, onPointerDown, onPointerMove, onPointerUp, onClick, bench, isNew, highlighted, mark, chosen = false }) {
   const offPosition = player.fieldPosition && player.fieldPosition !== player.naturalPosition;
-  return <button type="button" data-player-id={player.id} className={`pitch-card ${bench ? 'bench' : ''} ${offPosition ? 'off-position' : ''} ${selected ? 'selected' : ''} ${swappable ? 'swappable' : ''} ${editing ? 'editing' : ''} ${isNew ? 'sim-new' : ''} ${highlighted ? 'just-added' : ''} ${mark ? 'has-exit-mark' : ''}`} style={style} draggable={false} onDragStart={event => event.preventDefault()} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={onClick} aria-pressed={editing ? selected : undefined} aria-label={`${player.name}${editing ? (selected ? ', seleccionado' : '') : ', ver ficha'}`}>
+  return <button type="button" data-player-id={player.id} className={`pitch-card ${bench ? 'bench' : ''} ${offPosition ? 'off-position' : ''} ${selected ? 'selected' : ''} ${swappable ? 'swappable' : ''} ${editing ? 'editing' : ''} ${isNew ? 'sim-new' : ''} ${highlighted ? 'just-added' : ''} ${mark ? 'has-exit-mark' : ''} ${chosen ? 'chosen-position' : ''}`} style={style} draggable={false} onDragStart={event => event.preventDefault()} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={onClick} aria-pressed={editing ? selected : undefined} aria-label={`${player.name}${editing ? (selected ? ', seleccionado' : '') : ', ver ficha'}`}>
     <span className="pitch-card-stats">{hasCoachBoost(player)
       ? <><b className="pitch-card-ovr coach" title={`Media con DT: ${player.overallWithCoach} (base ${player.overall})`}>{player.overallWithCoach}</b><em className="pitch-card-base" title="Media base">{player.overall}</em></>
-      : <b>{player.overall ?? '—'}</b>}<small title={offPosition ? `Juega de ${player.fieldPosition}; su puesto es ${player.naturalPosition}` : undefined}>{player.position ?? '—'}</small></span>
+      : <b>{player.overall ?? '—'}</b>}<small title={[offPosition ? `Juega de ${player.fieldPosition}; su puesto es ${player.naturalPosition}` : '', chosen ? 'Puesto elegido a mano' : ''].filter(Boolean).join(' · ') || undefined}>{player.position ?? '—'}</small></span>
     <span className="pitch-card-photo"><PlayerFace src={player.faceUrl} name={player.name} className="pitch-card-face"/></span>
     <span className="pitch-card-name"><i>{player.jerseyNumber ?? '–'}</i>{shortPlayerName(player)}</span>
     {mark && <em className="pitch-card-exit" title={mark.title}>SALE</em>}
@@ -123,24 +143,30 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
   const pitchRef = useRef(null);
   const drag = useRef(null);
   const justDragged = useRef(false);
-  const signature = starters.map(player => `${player.id}:${player.pitchX}:${player.pitchY}`).join('|');
-  useEffect(() => setLocalPositions({}), [signature]);
+  // Puesto elegido en el menú, mientras el servidor confirma (id → puesto, o null para volver al automático).
+  const [localChosen, setLocalChosen] = useState({});
+  const signature = starters.map(player => `${player.id}:${player.pitchX}:${player.pitchY}:${player.chosenPosition ?? ''}`).join('|');
+  useEffect(() => { setLocalPositions({}); setLocalChosen({}); }, [signature]);
   const perspective = usePerspective();
   const base = perspective ? PERSPECTIVE : FLAT;
   const projection = makeProjection(simulation ? { ...base, inset: perspective ? SIM_INSET.perspective : SIM_INSET.flat } : base);
   const defaults = defaultFormationPositions(starters);
   const positionOf = player => localPositions[player.id] ?? pitchPositionFor(player, defaults);
+  const chosenOf = player => (player.id in localChosen ? localChosen[player.id] : player.chosenPosition) ?? null;
   const done = () => { setSelectedId(null); onChanged?.(); };
   const apiSwap = useApiMutation(({ starterId, substituteId }, signal) => endpoints.swapSquadMembers(team.id, starterId, substituteId, signal), { onSuccess: done });
   // Reordena la banca intercambiando dos suplentes; los titulares mantienen su orden.
   const apiReorder = useApiMutation((bench, signal) => endpoints.updateSquadOrder(team.id, [...starters, ...bench].map((player, index) => ({ playerId: player.id, squadOrder: index + 1 })), signal), { onSuccess: done });
-  const apiMove = useApiMutation((updates, signal) => Promise.all(updates.map(({ id, x, y }) => endpoints.updateSquadMember(team.id, id, { pitchX: x, pitchY: y }, signal))), { onSuccess: done });
+  // Mover sin puesto vuelve al automático; con `chosenPosition` (intercambio de titulares) el puesto viaja con el lugar.
+  const apiMove = useApiMutation((updates, signal) => Promise.all(updates.map(({ id, x, y, ...rest }) => endpoints.updateSquadMember(team.id, id, { pitchX: x, pitchY: y, ...('chosenPosition' in rest ? { chosenPosition: rest.chosenPosition } : {}) }, signal))), { onSuccess: done });
+  const apiChoose = useApiMutation(({ id, chosenPosition }, signal) => endpoints.updateSquadMember(team.id, id, { chosenPosition }, signal), { onSuccess: done });
   // En simulación el mismo flujo corre en local y al instante.
   const local = handler => ({ loading: false, execute: args => { handler(args); done(); } });
   const swap = simulation ? local(({ starterId, substituteId }) => simulation.onSwap({ starterId, substituteId, position: positionOf(starters.find(player => player.id === starterId)) })) : apiSwap;
   const reorder = simulation ? local(simulation.onReorder) : apiReorder;
   const move = simulation ? local(simulation.onMove) : apiMove;
-  const busy = swap.loading || move.loading || reorder.loading;
+  const choose = simulation ? local(update => simulation.onMove([update])) : apiChoose;
+  const busy = swap.loading || move.loading || reorder.loading || choose.loading;
   const dragged = starters.find(player => player.id === draggingId);
   const selected = starters.find(player => player.id === selectedId) ?? substitutes.find(player => player.id === selectedId);
   const selectedIsBench = substitutes.some(player => player.id === selectedId);
@@ -172,6 +198,7 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
     if (!current?.moved) return;
     justDragged.current = true;
     const { x, y } = pointFor(event);
+    setLocalChosen(chosen => ({ ...chosen, [player.id]: null }));
     move.execute([{ id: player.id, x, y }]);
   };
   const onStarterClick = player => () => {
@@ -184,8 +211,11 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
     // Dos titulares: intercambian su lugar en la cancha.
     const first = positionOf(selected);
     const second = positionOf(player);
+    const firstChosen = chosenOf(selected);
+    const secondChosen = chosenOf(player);
     setLocalPositions(positions => ({ ...positions, [selected.id]: second, [player.id]: first }));
-    move.execute([{ id: selected.id, ...second }, { id: player.id, ...first }]);
+    setLocalChosen(chosen => ({ ...chosen, [selected.id]: secondChosen, [player.id]: firstChosen }));
+    move.execute([{ id: selected.id, ...second, chosenPosition: secondChosen }, { id: player.id, ...first, chosenPosition: firstChosen }]);
   };
   const onBenchClick = player => () => {
     if (!editing) { openPlayer(player); return; }
@@ -206,6 +236,7 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
     if (!formation || busy) return;
     const placed = applyFormation(starters, formation, positionOf);
     setLocalPositions(placed);
+    setLocalChosen(Object.fromEntries(starters.map(player => [player.id, null])));
     setSelectedId(null);
     move.execute(Object.entries(placed).map(([id, { x, y }]) => ({ id: starters.find(player => String(player.id) === id).id, x, y })));
   };
@@ -216,7 +247,7 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
     </select>
   </label>;
   const hint = readOnly ? '' : selected
-    ? <>{shortPlayerName(selected)} seleccionado: {selectedIsBench ? 'toca un titular para que entre, u otro suplente para cambiar el orden de la banca.' : 'elige su puesto en el menú, toca un suplente para hacer el cambio u otro titular para intercambiar posiciones.'} {!simulation && <><button type="button" className="pitch-board-link" onClick={() => openPlayer(selected)}>Ver ficha →</button> </>}<button type="button" className="pitch-board-link" onClick={() => setSelectedId(null)}>Cancelar</button></>
+    ? <>{shortPlayerName(selected)} seleccionado: {selectedIsBench ? 'toca un titular para que entre, u otro suplente para cambiar el orden de la banca.' : 'elige su puesto en el menú, toca un suplente para hacer el cambio u otro titular para intercambiar lugares.'} {!simulation && <><button type="button" className="pitch-board-link" onClick={() => openPlayer(selected)}>Ver ficha →</button> </>}<button type="button" className="pitch-board-link" onClick={() => setSelectedId(null)}>Cancelar</button></>
     : simulation ? 'Arrastra las cartas para moverlas, toca dos para intercambiarlas y toca el precio para editarlo. Nada de esto modifica el plantel real.' : '';
   const tools = player => <SimulationTools name={shortPlayerName(player)} value={simulation.priceOf(player)} edited={simulation.isEdited(player)} onPrice={value => simulation.onPrice(player, value)} onReset={() => simulation.onResetPrice(player)} onRemove={() => simulation.onRemove(player)}/>;
   useEffect(() => {
@@ -235,25 +266,26 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
     if (!card) { setPickerAnchor(null); return; }
     const field = pitchRef.current.getBoundingClientRect();
     const rect = card.getBoundingClientRect();
-    const x = Math.min(Math.max(rect.left + rect.width / 2 - field.left, 90), field.width - 90);
+    const x = rect.left + rect.width / 2 - field.left;
     setPickerAnchor({ x, top: rect.top - field.top, bottom: rect.bottom - field.top, above: rect.top + rect.height / 2 - field.top > field.height * 0.62 });
   }, [pickerFor?.id, pickerPoint?.x, pickerPoint?.y, perspective]);
-  const pickPosition = option => {
-    setLocalPositions(positions => ({ ...positions, [pickerFor.id]: { x: option.x, y: option.y } }));
-    move.execute([{ id: pickerFor.id, x: option.x, y: option.y }]);
+  const pickPosition = chosenPosition => {
+    setLocalChosen(chosen => ({ ...chosen, [pickerFor.id]: chosenPosition }));
+    choose.execute({ id: pickerFor.id, chosenPosition });
   };
   const center = projection.project(50, 50);
   const field = starters.length ? <div className={`pitch-board-field ${projection.flat ? '' : 'in-perspective'}`} ref={pitchRef}>
     <PitchLines projection={projection}/>
     {team && <span className="pitch-watermark" style={{ top: `${center.y}%` }} aria-hidden="true"><TeamMark team={team}/></span>}
     {dragged && <PitchZones player={dragged} at={positionOf(dragged)} projection={projection}/>}
-    {pickerFor && <PositionPicker player={pickerFor} at={pickerPoint} anchor={pickerAnchor} disabled={busy} onPick={pickPosition}/>}
+    {pickerFor && <PositionPicker player={pickerFor} at={pickerPoint} chosen={chosenOf(pickerFor)} anchor={pickerAnchor} disabled={busy} onPick={pickPosition} onClose={() => setSelectedId(null)}/>}
     {starters.map(player => {
       const position = positionOf(player);
-      const shown = playerAtPosition(player, position);
+      const chosen = draggingId === player.id ? null : chosenOf(player);
+      const shown = playerAtPosition(player, position, chosen);
       const screen = projection.project(position.x, position.y);
       const style = { left: `${screen.x}%`, top: `${screen.y}%`, '--depth-scale': screen.scale, zIndex: selectedId === player.id ? 30 : 1 + Math.round(position.y / 10) };
-      const card = <PitchCard player={shown} editing={editing} selected={selectedId === player.id} style={simulation ? undefined : style} isNew={simulation?.isNew(player)} highlighted={simulation?.isHighlighted(player)} mark={marks?.get(player.id)} onPointerDown={onPointerDown(player)} onPointerMove={onPointerMove(player)} onPointerUp={onPointerUp(player)} onClick={onStarterClick(player)}/>;
+      const card = <PitchCard player={shown} editing={editing} selected={selectedId === player.id} style={simulation ? undefined : style} isNew={simulation?.isNew(player)} highlighted={simulation?.isHighlighted(player)} mark={marks?.get(player.id)} chosen={Boolean(chosen)} onPointerDown={onPointerDown(player)} onPointerMove={onPointerMove(player)} onPointerUp={onPointerUp(player)} onClick={onStarterClick(player)}/>;
       return simulation ? <div className="pitch-slot" key={player.id} style={style}>{card}{tools(player)}</div> : <Fragment key={player.id}>{card}</Fragment>;
     })}
   </div> : <p className="empty-copy">NO HAY TITULARES DEFINIDOS.</p>;
@@ -270,6 +302,6 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
       const card = <PitchCard bench player={player} editing={editing} selected={selectedId === player.id} swappable={Boolean(selectedId) && selectedId !== player.id} isNew={simulation?.isNew(player)} highlighted={simulation?.isHighlighted(player)} mark={marks?.get(player.id)} onClick={onBenchClick(player)}/>;
       return simulation ? <div className="pitch-bench-slot" key={player.id}>{card}{tools(player)}</div> : <Fragment key={player.id}>{card}</Fragment>;
     })}</div> : <p className="empty-copy">SIN SUPLENTES.</p>}</div>
-    {!simulation && <><FormFeedback mutation={swap}/><FormFeedback mutation={move}/><FormFeedback mutation={reorder}/></>}
+    {!simulation && <><FormFeedback mutation={swap}/><FormFeedback mutation={move}/><FormFeedback mutation={choose}/><FormFeedback mutation={reorder}/></>}
   </section>;
 }
