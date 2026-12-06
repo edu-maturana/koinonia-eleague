@@ -532,19 +532,14 @@
 .trophy-editions i { padding: 2px 4px 1px; border: 1px solid #c9bd9f; border-radius: 3px; color: #062764; background: #f6efdc; font: 600 10.5px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .2px; }
 .trophy-editions i.is-cup { color: #3d3d4e; background: #eceaf0; border-color: #bdbac8; }
 .trophy-editions i.is-double { color: #5a3d00; background: linear-gradient(#fff4cc, #ffe39a); border-color: #b18b16; }
-.trophy-counts { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
-/* Columnas de ancho fijo (liga y Copa GG): los ×N de todos los clubes quedan uno debajo del otro. */
+.trophy-counts { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 10px; }
 .trophy-count { display: inline-flex; align-items: center; gap: 2px; }
-.trophy-count--koi { width: 58px; }
-.trophy-count--gg { width: 46px; }
 .trophy-count svg { display: block; flex: 0 0 auto; width: 28px; height: 28px; overflow: visible; filter: drop-shadow(0 1px 0 #0002); }
 .trophy-count--gg svg { width: 18px; height: 25px; }
 .trophy-count b { color: #062764; font: 400 18px/1 'Anton', sans-serif; letter-spacing: .3px; }
 .trophy-team:hover .trophy-club b { color: #a90020; }
 @media (max-width: 380px) {
   .trophy-counts { gap: 6px; }
-  .trophy-count--koi { width: 52px; }
-  .trophy-count--gg { width: 42px; }
   .trophy-count svg { width: 25px; height: 25px; }
   .trophy-count--gg svg { width: 16px; height: 22px; }
   .trophy-count b { font-size: 16px; }
