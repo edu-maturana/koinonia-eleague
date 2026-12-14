@@ -71,7 +71,7 @@ export function CalendarPage({ teams, navigate }) {
   const [tournamentId, setTournamentId] = useState('');
   const activeId = tournamentId || leagues[0]?.id || '';
   const fixtures = useApiQuery(signal => activeId ? endpoints.fixtures(activeId, signal) : Promise.resolve({ data: [] }), [activeId]);
-  // Día reservado de la Copa Grande Giocatore (ligas automáticas): se muestra entre las dos vueltas.
+  // Día reservado de la Copa Grande Giocatore (ligas automáticas): el día 1 desde el v21 (antes, entre las dos vueltas).
   const cupDay = leagues.find(item => item.id === activeId)?.rules?.cupDay ?? null;
   const cups = useApiQuery(signal => cupDay ? endpoints.cups(signal) : Promise.resolve({ data: [] }), [cupDay]);
   const cup = (Array.isArray(cups.data) ? cups.data : []).find(item => item.leagueId === activeId) ?? null;

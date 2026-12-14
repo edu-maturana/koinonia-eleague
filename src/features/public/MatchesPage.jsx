@@ -239,10 +239,10 @@ export function MatchesPage({ mode = 'all', teams, navigate }) {
     const sectionOf = match => {
       const tournamentName = match.tournament?.name ?? 'TORNEO';
       const tournamentKey = match.tournament?.id ?? tournamentName;
-      // La Copa Grande Giocatore se juega entre las dos vueltas de la liga: primera vuelta, copa, segunda vuelta.
+      // La Copa Grande Giocatore abre el torneo (día 1, desde el v21); hasta el v20 iba entre las dos vueltas.
       const isCup = match.stage === 'knockout' && /grande\s+giocatore/i.test(tournamentName);
       const section = isCup
-        ? { key: 'cup', label: '', order: 1.5 }
+        ? { key: 'cup', label: '', order: match.calendarDay === 1 ? 0.5 : 1.5 }
         : match.stage === 'playoffs'
         ? { key: 'playoffs', label: 'PLAYOFFS', order: 3 }
         : (() => {

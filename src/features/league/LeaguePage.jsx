@@ -46,7 +46,7 @@ const TOURNAMENT_INTRO = {
   goleadores: 'Quién lleva más goles en el torneo.',
   playoffs: 'Los cruces del play-in, semifinal y final.',
   premios: 'Balón de Oro, Bota, Guante, Golden Boy, DT y portadas. Aquí votan los presis.',
-  copa: 'La Copa Grande Giocatore: a mitad de cada torneo, 8 clubes del torneo anterior (sin el campeón de la Copa Liga) a partido único.',
+  copa: 'La Copa Grande Giocatore: abre cada torneo (día 1), 8 clubes del torneo anterior (sin el campeón de la Copa Liga) a partido único.',
   supercopa: 'El duelo de campeones: Copa Liga contra Copa Grande Giocatore, a partido único al final del torneo.',
   hambre: 'Inscripción libre el mismo día: dos ediciones, una Superfinal y una estrella.',
   giras: 'Torneos de pretemporada entre clubes: se arman, se juegan y se cierran aparte de la liga.',
