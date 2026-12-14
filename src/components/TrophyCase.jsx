@@ -3,17 +3,22 @@ import { endpoints } from '../api/endpoints.js';
 import { useApiQuery } from '../features/public/useApiQuery.js';
 import { EntityLink } from './EntityLink.jsx';
 import { TeamMark } from './TeamMark.jsx';
-import { GG_TROPHY_ICON, LEAGUE_TROPHY_ICON } from './TrophyIcons.jsx';
+import { GG_TROPHY_ICON, HAMBRE_STAR_ICON, LEAGUE_TROPHY_ICON, SUPERCOPA_TROPHY_ICON } from './TrophyIcons.jsx';
 
-// "Koinonia E-League v6" -> "v6"; "Liga de Transición" -> "LT"; "Copa Grande Giocatore 2" -> "GG2" (va con el trofeo plateado de la copa); otro torneo -> iniciales.
+// "Koinonia E-League v6" -> "v6"; "Liga de Transición" -> "LT"; "Copa Grande Giocatore 2" -> "GG2" (va con el trofeo plateado de la copa);
+// "Supercopa 1" -> "SC1"; "Hambre y Sed de Gol 1" -> "HS1" (la estrella); otro torneo -> iniciales. `kind` dice en qué trofeo se cuenta.
 export function starLabel(name = '') {
   const cup = /grande\s+giocatore\s*(\d+)/i.exec(name);
-  if (cup) return { text: `GG${cup[1]}`, order: 2000 + Number(cup[1]), cup: true };
+  if (cup) return { text: `GG${cup[1]}`, order: 2000 + Number(cup[1]), cup: true, kind: 'gg' };
+  const supercopa = /^supercopa\s*(\d+)/i.exec(name);
+  if (supercopa) return { text: `SC${supercopa[1]}`, order: 3000 + Number(supercopa[1]), kind: 'sc' };
+  const hambre = /hambre\s+y\s+sed(?:\s+de\s+gol)?\s*(\d+)/i.exec(name);
+  if (hambre) return { text: `HS${hambre[1]}`, order: 4000 + Number(hambre[1]), kind: 'hysg' };
   const edition = /\bv\s*(\d+)\s*$/i.exec(name);
-  if (edition) return { text: `v${edition[1]}`, order: Number(edition[1]) };
-  if (/transici[oó]n/i.test(name)) return { text: 'LT', order: 0 };
+  if (edition) return { text: `v${edition[1]}`, order: Number(edition[1]), kind: 'koi' };
+  if (/transici[oó]n/i.test(name)) return { text: 'LT', order: 0, kind: 'koi' };
   const initials = name.split(/\s+/).filter(Boolean).map(word => word[0]).join('').slice(0, 3).toUpperCase();
-  return { text: initials || '★', order: 1000 };
+  return { text: initials || '★', order: 1000, kind: 'koi' };
 }
 
 // "Koinonia E-League v11" -> "v11" (la temporada en que se jugó una gira); "Gira por Yokohama" -> "Yokohama".
@@ -41,11 +46,11 @@ export function buildTourShowcase(clubs, titles) {
  * Devuelve una lista de { star } o { double: [liga, copa] }; el orden cronológico se mantiene.
  */
 export function groupDoubles(stars) {
-  const leagueByName = new Map(stars.filter(star => !star.cup).map(star => [star.name, star]));
+  const leagueByName = new Map(stars.filter(star => star.kind === 'koi').map(star => [star.name, star]));
   const pairedCups = new Map(stars.filter(star => star.cup && leagueByName.has(star.seasonName)).map(cup => [cup.seasonName, cup]));
   const pairedIds = new Set([...pairedCups.values()].map(cup => cup.id));
   return stars.filter(star => !pairedIds.has(star.id)).map(star => {
-    const cup = !star.cup ? pairedCups.get(star.name) : null;
+    const cup = star.kind === 'koi' ? pairedCups.get(star.name) : null;
     return cup ? { double: [star, cup] } : { star };
   });
 }
@@ -62,19 +67,26 @@ export function buildShowcase(clubs, titleLists) {
 
 const CUP_ICON = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v4a6 6 0 0 1-12 0V3zM6 5H3v2a4 4 0 0 0 4 4M18 5h3v2a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg>;
 
+const TROPHIES = {
+  koi: { label: 'Koinonia E-League', icon: LEAGUE_TROPHY_ICON, count: n => `${n} liga${n === 1 ? '' : 's'}` },
+  gg: { label: 'Copa Grande Giocatore', icon: GG_TROPHY_ICON, count: n => `${n} Copa${n === 1 ? '' : 's'} GG` },
+  sc: { label: 'Supercopa', icon: SUPERCOPA_TROPHY_ICON, count: n => `${n} Supercopa${n === 1 ? '' : 's'}` },
+  hysg: { label: 'Hambre y Sed de Gol', icon: HAMBRE_STAR_ICON, count: n => `${n} estrella${n === 1 ? '' : 's'} de Hambre y Sed` },
+};
+
 /** Trofeo grande de una competición con cuántas veces la ganó el club; el detalle de cada título va en el title. */
 function TrophyCount({ kind, stars }) {
   if (!stars.length) return null;
-  const label = kind === 'gg' ? 'Copa Grande Giocatore' : 'Koinonia E-League';
-  return <span className={`trophy-count trophy-count--${kind}`} title={`${label}: ${stars.map(star => star.text).join(', ')}`} aria-label={`${stars.length} ${kind === 'gg' ? `Copa${stars.length === 1 ? '' : 's'} GG` : `liga${stars.length === 1 ? '' : 's'}`}`}>
-    {kind === 'gg' ? GG_TROPHY_ICON : LEAGUE_TROPHY_ICON}<b aria-hidden="true">×{stars.length}</b></span>;
+  const trophy = TROPHIES[kind];
+  return <span className={`trophy-count trophy-count--${kind}`} title={`${trophy.label}: ${stars.map(star => star.text).join(', ')}`} aria-label={trophy.count(stars.length)}>
+    {trophy.icon}<b aria-hidden="true">×{stars.length}</b></span>;
 }
 
 /** Las ediciones ganadas, en orden; el doblete (liga y copa de la misma temporada) va junto y en dorado. */
 function Editions({ items }) {
   return <span className="trophy-editions">{items.map(item => item.double
     ? <i key={item.double[0].id} className="is-double" title={`DOBLETE: ${item.double[0].name} y ${item.double[1].name}`}>{item.double[0].text}+{item.double[1].text}</i>
-    : <i key={item.star.id} className={item.star.cup ? 'is-cup' : ''} title={item.star.name}>{item.star.text}</i>)}</span>;
+    : <i key={item.star.id} className={item.star.kind === 'koi' ? '' : `is-cup is-${item.star.kind}`} title={item.star.name}>{item.star.text}</i>)}</span>;
 }
 
 // Vitrina del inicio: cada campeón con un trofeo grande por competición y cuántas veces la ganó (liga ×7, Copa GG ×4); debajo del
@@ -105,8 +117,7 @@ export function TrophyCase({ teams = [] }) {
     </li>) : shown.map(({ club, stars, items }) => <li key={club.id}>
       <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span className="trophy-club"><b>{club.name}</b><Editions items={items}/></span></EntityLink>
       <span className="trophy-counts" aria-label={`${stars.length} título${stars.length === 1 ? '' : 's'}`}>
-        <TrophyCount kind="koi" stars={stars.filter(star => !star.cup)}/>
-        <TrophyCount kind="gg" stars={stars.filter(star => star.cup)}/>
+        {Object.keys(TROPHIES).map(kind => <TrophyCount key={kind} kind={kind} stars={stars.filter(star => star.kind === kind)}/>)}
       </span>
     </li>)}</ul>
   </section>;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AwardsPanel } from './AwardsPanel.jsx';
 import { PreseasonBracket } from './PreseasonPanel.jsx';
 import { CupBracketView } from './CupPanel.jsx';
+import { HambreEditionView, SupercopaView } from './CompetitionsPanels.jsx';
 import { endpoints } from '../../api/endpoints.js';
 import { EntityLink } from '../../components/EntityLink.jsx';
 import { FormChips, LivePosition, LiveTableStatus, PlayoffLegend, RowMovement, liveRowClass, tableZones } from '../../components/LiveStandings.jsx';
@@ -208,6 +209,15 @@ function CupWorkspace({ tournamentId, teams, onChanged }) {
     <TournamentScorers tournamentId={tournamentId} resolveTeam={team => ({ ...team, ...(teamIndex.get(team.id) ?? {}) })} title="GOLEADORES DE LA COPA" empty="TODAVÍA NO HAY GOLES EN ESTA COPA."/></>;
 }
 
+/** La Supercopa y cada edición de Hambre y Sed se ven como su cuadro, con sus goleadores. */
+function KnockoutWorkspace({ kind, tournamentId, teams }) {
+  const view = useApiQuery(signal => (kind === 'supercopa' ? endpoints.supercopa(tournamentId, signal) : endpoints.hambreSedEdition(tournamentId, signal)), [kind, tournamentId]);
+  const teamIndex = useMemo(() => new Map(teams.map(team => [team.id, team])), [teams]);
+  if (!view.data) return <DataState query={view}/>;
+  return <><section className="workspace-panel">{kind === 'supercopa' ? <SupercopaView supercopa={view.data} teams={teams}/> : <HambreEditionView edition={view.data} teams={teams}/>}</section>
+    <TournamentScorers tournamentId={tournamentId} resolveTeam={team => ({ ...team, ...(teamIndex.get(team.id) ?? {}) })} title="GOLEADORES" empty="TODAVÍA NO HAY GOLES."/></>;
+}
+
 /** Una gira se ve como su cuadro (no tiene tabla ni goleadores propios). */
 function PreseasonWorkspace({ tournamentId, teams, onChanged }) {
   const bracket = useApiQuery(signal => endpoints.preseasonBracket(tournamentId, signal), [tournamentId]);
@@ -249,7 +259,7 @@ function TournamentWorkspace({ tournamentId, teams, onChanged, onDeleted, hideNa
 
   return <section className="tournament-workspace"><DataState query={detail}/>{data && <>
     <header className="tournament-header"><div><small>{data.format === 'league' ? 'LIGA' : data.format === 'knockout' ? 'ELIMINACIÓN DIRECTA' : 'GRUPOS + ELIMINACIÓN'}{data.format === 'league' ? ` · CAMPEONES: ${data.championPolicy === 'both' ? 'LIGA REGULAR + PLAYOFFS' : data.championPolicy === 'playoffs' ? 'PLAYOFFS' : 'TABLA'}` : ''}</small>{hideName ? null : <h2>{data.name}</h2>}</div><b className={`status status-${data.status}`}>{statusLabel}</b>{isAdmin && <a className="tournament-manage-button" href={`#/admin?tab=torneos&id=${data.id}`}>⚙ Gestionar en la sala de control</a>}</header>
-    {data.rules?.kind === 'grande_giocatore' ? <CupWorkspace tournamentId={tournamentId} teams={teams} onChanged={refresh}/> : data.rules?.kind === 'preseason' ? <PreseasonWorkspace tournamentId={tournamentId} teams={teams} onChanged={refresh}/> : <>
+    {data.rules?.kind === 'grande_giocatore' ? <CupWorkspace tournamentId={tournamentId} teams={teams} onChanged={refresh}/> : ['supercopa', 'hambre_sed'].includes(data.rules?.kind) ? <KnockoutWorkspace kind={data.rules.kind} tournamentId={tournamentId} teams={teams} onChanged={refresh}/> : data.rules?.kind === 'preseason' ? <PreseasonWorkspace tournamentId={tournamentId} teams={teams} onChanged={refresh}/> : <>
       {!embedded && <nav className="tournament-subtabs" aria-label="Secciones del torneo" role="tablist">
         <button type="button" role="tab" aria-selected={workspaceTab === 'standings'} className={workspaceTab === 'standings' ? 'active' : ''} onClick={() => setWorkspaceTab('standings')}>TABLA DE POSICIONES</button>
         <button type="button" role="tab" aria-selected={workspaceTab === 'scorers'} className={workspaceTab === 'scorers' ? 'active' : ''} onClick={() => setWorkspaceTab('scorers')}>GOLEADORES</button>

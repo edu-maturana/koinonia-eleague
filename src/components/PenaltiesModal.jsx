@@ -21,7 +21,7 @@ export function PenaltiesModal({ match, resolveTeam = team => team, onClose, onD
   return <Modal title="🥅 PENALES" onClose={onClose}>
     <div className="penalties-modal">
       <p className="penalties-score"><TeamMark team={home}/><b>{home.name}</b><strong>{match.homeScore}–{match.awayScore}</strong><b>{away.name}</b><TeamMark team={away}/></p>
-      <p className="penalties-why">{series ? 'EL GLOBAL DE LA SERIE QUEDÓ EMPATADO.' : 'EL PARTIDO TERMINÓ EMPATADO.'} ¿QUIÉN PASÓ Y CÓMO TERMINÓ LA TANDA?</p>
+      <p className="penalties-why">{series || match.playoffLeg ? 'EL GLOBAL DE LA LLAVE QUEDÓ EMPATADO.' : 'EL PARTIDO TERMINÓ EMPATADO.'} ¿QUIÉN PASÓ Y CÓMO TERMINÓ LA TANDA?</p>
       <ShootoutForm home={home} away={away} loading={save.loading} label="PENALES CONVERTIDOS POR CADA EQUIPO" onSubmit={save.execute}/>
       {save.error && <Notice tone="error">{save.error.message}</Notice>}
     </div>

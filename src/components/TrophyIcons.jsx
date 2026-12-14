@@ -23,5 +23,19 @@ export const GG_TROPHY_ICON = <svg viewBox="0 0 24 32" aria-hidden="true">
   <rect x="6.8" y="27.2" width="10.4" height="2.2" rx=".7" fill="#f2b705" stroke="#7a5400" strokeWidth=".7"/>
 </svg>;
 
+// Supercopa: la misma silueta de copa, en dorado. Hambre y Sed de Gol: una estrella dorada.
+export const SUPERCOPA_TROPHY_ICON = <svg viewBox="0 0 24 32" aria-hidden="true">
+  <defs><linearGradient id="sc-gold" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#b87f00"/><stop offset=".4" stopColor="#ffe27a"/><stop offset=".7" stopColor="#f2b705"/><stop offset="1" stopColor="#a87400"/></linearGradient></defs>
+  <path d="M3 3C5.5 12 9.6 15 10.2 19C10.6 23 8.4 26 7.5 28L16.5 28C15.6 26 13.4 23 13.8 19C14.4 15 18.5 12 21 3Z" fill="url(#sc-gold)" stroke="#7a5400" strokeWidth=".7" strokeLinejoin="round"/>
+  <ellipse cx="12" cy="3" rx="9" ry="1.8" fill="#fafafc" stroke="#55556a" strokeWidth=".7"/>
+  <path d="M12 7.4l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="#fafafc" stroke="#7a5400" strokeWidth=".4" strokeLinejoin="round"/>
+  <rect x="6.8" y="27.2" width="10.4" height="2.2" rx=".7" fill="#1c1c24" stroke="#7a5400" strokeWidth=".7"/>
+</svg>;
+
+export const HAMBRE_STAR_ICON = <svg viewBox="0 0 32 32" aria-hidden="true">
+  <defs><linearGradient id="hysg-gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#ffe27a"/><stop offset=".5" stopColor="#f2b705"/><stop offset="1" stopColor="#b87f00"/></linearGradient></defs>
+  <path d="M16 2.5l4.1 8.4 9.2 1.3-6.7 6.5 1.6 9.2L16 23.6l-8.2 4.3 1.6-9.2-6.7-6.5 9.2-1.3z" fill="url(#hysg-gold)" stroke="#7a5400" strokeWidth=".8" strokeLinejoin="round"/>
+</svg>;
+
 /** El trofeo que corresponde a un título según su nombre. */
-export const trophyIconFor = (name = '') => /grande\s+giocatore/i.test(name) ? GG_TROPHY_ICON : LEAGUE_TROPHY_ICON;
+export const trophyIconFor = (name = '') => /grande\s+giocatore/i.test(name) ? GG_TROPHY_ICON : /^supercopa/i.test(name) ? SUPERCOPA_TROPHY_ICON : /hambre\s+y\s+sed/i.test(name) ? HAMBRE_STAR_ICON : LEAGUE_TROPHY_ICON;

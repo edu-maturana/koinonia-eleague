@@ -21,7 +21,7 @@ function MatchSide({ match, teamId, name, score, teamIndex }) {
   </div>;
 }
 
-function MatchCard({ match, teamIndex, canOperateMatches }) {
+export function MatchCard({ match, teamIndex, canOperateMatches }) {
   const live = match.status === 'live';
   return <article className={`preseason-match ${live ? 'is-live' : ''}`}>
     <MatchSide match={match} teamId={match.homeTeamId} name={match.homeName} score={match.homeScore} teamIndex={teamIndex}/>
@@ -52,7 +52,7 @@ function BracketTree({ bracket, renderMatch }) {
       <section className="bracket-col col-sf"><h4>SEMIFINALES</h4><div className="bracket-cells">{['SF1', 'SF2'].map(cell)}</div></section>
       <section className="bracket-col col-f"><h4>FINAL</h4><div className="bracket-cells">{['F'].map(cell)}</div></section>
     </div>
-    <div className="bracket-third"><h4>TERCER LUGAR</h4>{bySlot['3P'] ? renderMatch(bySlot['3P']) : <PlaceholderCard lines={TREE_FEEDS['3P']}/>}</div>
+    {!bracket.noThird && <div className="bracket-third"><h4>TERCER LUGAR</h4>{bySlot['3P'] ? renderMatch(bySlot['3P']) : <PlaceholderCard lines={TREE_FEEDS['3P']}/>}</div>}
   </div>;
 }
 

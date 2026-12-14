@@ -776,3 +776,11 @@
   .sector-table:not(.is-match) .sector-swatch { margin-top: 3px; }
   .sector-table:not(.is-match) .sector-money { grid-column: 2; justify-items: start; text-align: left; }
 }
+
+/* Copa Hambre y Sed de Gol: inscritos del día y llaves de ida y vuelta. */
+.hambre-clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 12px; margin: 8px 0 12px; }
+.hambre-club { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: .9rem; }
+.hambre-tie { display: grid; gap: 6px; margin-bottom: 10px; }
+.hambre-tie-head { font-weight: 700; letter-spacing: .02em; opacity: .85; }
+.trophy-editions i.is-sc { color: #f2b705; }
+.trophy-editions i.is-hysg { color: #f2b705; font-style: normal; }
