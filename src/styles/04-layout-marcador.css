@@ -230,3 +230,9 @@
 button.scoreboard-extra-time { cursor: pointer; }
 button.scoreboard-extra-time:hover { background: #7a5a00; }
 .match-extra-time-note { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid #f2b705; background: rgba(242, 183, 5, .12); }
+/* Con etiquetas extra (prórroga y penales, suspendidos) la cabecera baja a una segunda línea en vez de ensanchar el marcador:
+   en celular el marcador nunca pasa del ancho de su columna. */
+.match-center-score, .match-center-main, .scoreboard { min-width: 0; max-width: 100%; }
+.scoreboard-bezel { flex-wrap: wrap; row-gap: 5px; }
+.scoreboard-meta { flex: 1 1 150px; }
+.scoreboard-extra-time { margin-left: auto; }
