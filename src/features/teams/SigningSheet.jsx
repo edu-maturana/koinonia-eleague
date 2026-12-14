@@ -78,11 +78,12 @@ export function SigningSheet({ team, contract, args = [], maxRounds = 3, marketO
   const info = contract.renewal;
   const talk = contract.talk;
   const [seasons, setSeasons] = useState(seasonOptions[0]);
-  // Si ya hubo una contraoferta, el control parte en lo mínimo que el jugador acepta.
+  // El control parte en lo más barato que firma (con el argumento que le llega); si ya hubo una contraoferta, en ella.
+  const cheapest = info?.cheapest ?? null;
   const lastCounter = [...(talk?.log ?? [])].reverse().find(entry => entry.counter)?.counter;
-  const [raise, setRaise] = useState(lastCounter?.raisePercent ?? 10);
+  const [raise, setRaise] = useState(lastCounter?.raisePercent ?? cheapest?.raisePercent ?? 10);
   const [promisedRole, setPromisedRole] = useState('');
-  const [argument, setArgument] = useState('');
+  const [argument, setArgument] = useState(cheapest?.argument ?? '');
   const [last, setLast] = useState(null);
   const negotiate = useApiMutation((body, signal) => endpoints.negotiateContract(team.id, body, signal), {
     onSuccess: response => {
@@ -155,6 +156,7 @@ export function SigningSheet({ team, contract, args = [], maxRounds = 3, marketO
       <div className="sheet-row"><span>AUMENTO</span><div className="sheet-slider"><input type="range" min="1" max="100" value={raise} onChange={event => setRaise(Number(event.target.value))} aria-label="Aumento de sueldo en porcentaje"/><b>+{raise}%</b><em>{gpLabel(offered)} AL AÑO</em></div></div>
       {info?.roleWanted && <div className="sheet-row"><span>PROMETER ROL</span><div className="chips"><button type="button" className={!promisedRole ? 'on' : ''} onClick={() => setPromisedRole('')}>SIN PROMESA</button>{ROLES.map(([key, label]) => <button type="button" key={key} className={promisedRole === key ? 'on' : ''} onClick={() => setPromisedRole(key)}>{label}</button>)}</div></div>}
       <div className="sheet-row"><span>ARGUMENTO</span><div className="chips"><button type="button" className={!argument ? 'on' : ''} onClick={() => setArgument('')}>NINGUNO</button>{args.map(item => <button type="button" key={item.key} className={argument === item.key ? 'on' : ''} onClick={() => setArgument(item.key)}>{item.label.toUpperCase()}</button>)}</div></div>
+      {cheapest && <p className="poll-hint">Lo más barato que firma: <b>+{cheapest.raisePercent}% ({gpLabel(cheapest.salary)} al año)</b>{cheapest.argument ? <> diciéndole «{args.find(item => item.key === cheapest.argument)?.label ?? cheapest.argument}»</> : ''}.{cheapest.withRole && <> Si le prometes ser {roleLabel(cheapest.withRole.role).toLowerCase()}, baja a <b>+{cheapest.withRole.raisePercent}% ({gpLabel(cheapest.withRole.salary)})</b>, pero si no lo cumples le pesa.{' '}<button type="button" className="ghost" onClick={() => { setPromisedRole(cheapest.withRole.role); setRaise(cheapest.withRole.raisePercent); }}>USAR ESA</button></>}</p>}
       {interest && <InterestMeter level={interest.level} label={interest.label} overCap={interest.overCap} cap={interest.salaryCap}/>}
       <div className="sheet-actions">
         <Button variant="positive" disabled={negotiate.loading} onClick={() => send()}>{negotiate.loading ? 'ENVIANDO…' : `ENVIAR PROPUESTA (${round + 1}/${maxRounds})`}</Button>
