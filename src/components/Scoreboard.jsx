@@ -263,6 +263,9 @@ export function Scoreboard({ matchId, mode: requestedMode = 'view', density = 't
     <header className="scoreboard-bezel" onClick={onOpen} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined}>
       {match.status === 'live' && <i className="scoreboard-live-dot" aria-hidden="true"/>}
       <span className="scoreboard-meta">{match.tournament?.name ?? 'TORNEO'} · {matchRoundLabel(match)}</span>
+      {match.extraTime && match.status !== 'finished' && (onShowSuspended && match.status !== 'pending'
+        ? <button type="button" className="scoreboard-extra-time" title="Eliminación directa: la sala va con prórroga y penales" onClick={event => { event.stopPropagation(); onShowSuspended(); }}>⏱️ PRÓRROGA Y PENALES</button>
+        : <span className="scoreboard-extra-time" title="Eliminación directa: la sala va con prórroga y penales">⏱️ PRÓRROGA Y PENALES</span>)}
       {onShowSuspended && match.status !== 'pending' && match.suspended?.length > 0 && <button type="button" className="scoreboard-suspended" onClick={event => { event.stopPropagation(); onShowSuspended(); }}>🟥 {match.suspended.length} SUSPENDIDO{match.suspended.length === 1 ? '' : 'S'}</button>}
       <i className={`scoreboard-tag scoreboard-tag-${match.status}`}>{match.sanctioned && match.status === 'finished' ? 'CASTIGO' : STATUS_LABEL[match.status] ?? match.status}</i>
     </header>

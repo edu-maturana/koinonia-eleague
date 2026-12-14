@@ -43,8 +43,9 @@ function Incidents({ match }) {
   </section>;
 }
 
-// Al iniciar el partido (o al entrar a uno en vivo) avisa quiénes no juegan por suspensión; sale solo una vez por partido y
-// pestaña. Después se reabre desde la etiqueta del marcador.
+// Al iniciar el partido (o al entrar a uno en vivo) recuerda lo que hay que configurar: quiénes no juegan por suspensión y, en
+// eliminación directa (partido único o vuelta), que la sala va con prórroga y penales. Sale una vez por partido y pestaña; después
+// se reabre desde las etiquetas del marcador.
 const suspendedSeenKey = matchId => `koinonia:suspended-seen:${matchId}`;
 function SuspendedModal({ match, onClose }) {
   const suspended = Array.isArray(match.suspended) ? match.suspended : [];
@@ -52,8 +53,9 @@ function SuspendedModal({ match, onClose }) {
     const rows = suspended.filter(item => item.teamId === team?.id);
     return <div><h3>{team?.name}</h3>{rows.length ? <ul>{rows.map(item => <li key={item.id}><span aria-hidden="true">🟥</span><EntityLink to="player" id={item.playerId}>{item.playerName}</EntityLink></li>)}</ul> : <p className="empty-copy">Sin suspendidos.</p>}</div>;
   };
-  return <Modal title="SUSPENDIDOS: NO JUEGAN" onClose={onClose}>
-    <div className="match-incidents match-suspended-modal">{side(match.homeTeam)}{side(match.awayTeam)}</div>
+  return <Modal title={suspended.length ? 'ANTES DE JUGAR: SUSPENDIDOS' : 'ANTES DE JUGAR'} onClose={onClose}>
+    {match.extraTime && <p className="match-extra-time-note">⏱️ <b>ELIMINACIÓN DIRECTA:</b> crea la sala con <b>PRÓRROGA Y PENALES</b> activados{match.playoffLeg === 2 ? ' (es la vuelta: si el global queda empatado, se define ahí)' : ''}.</p>}
+    {suspended.length > 0 && <div className="match-incidents match-suspended-modal">{side(match.homeTeam)}{side(match.awayTeam)}</div>}
   </Modal>;
 }
 
@@ -124,12 +126,12 @@ export function MatchCenterPage({ matchId, teams = [], navigate }) {
   const [suspendedOpen, setSuspendedOpen] = useState(false);
   const suspendedAutoOpened = useRef(null);
   useEffect(() => {
-    if (match?.status !== 'live' || !match.suspended?.length || suspendedAutoOpened.current === match.id) return;
+    if (match?.status !== 'live' || !(match.suspended?.length || match.extraTime) || suspendedAutoOpened.current === match.id) return;
     suspendedAutoOpened.current = match.id;
     let seen = false;
     try { seen = Boolean(window.sessionStorage.getItem(suspendedSeenKey(match.id))); } catch { /* sin almacenamiento: se muestra */ }
     if (!seen) setSuspendedOpen(true);
-  }, [match?.id, match?.status, match?.suspended?.length]);
+  }, [match?.id, match?.status, match?.suspended?.length, match?.extraTime]);
   const closeSuspended = () => {
     setSuspendedOpen(false);
     try { window.sessionStorage.setItem(suspendedSeenKey(match.id), '1'); } catch { /* reaparece al recargar */ }
@@ -199,7 +201,7 @@ export function MatchCenterPage({ matchId, teams = [], navigate }) {
       return <div className="match-center-top"><div className="match-center-main">{score}{incidents}</div>{h2h}</div>;
     })()}
     {match && <>
-      {suspendedOpen && !replaying && !loadingSimulation && match.suspended?.length > 0 && <SuspendedModal match={match} onClose={closeSuspended}/>}
+      {suspendedOpen && !replaying && !loadingSimulation && (match.suspended?.length > 0 || match.extraTime) && <SuspendedModal match={match} onClose={closeSuspended}/>}
       {!replaying && !loadingSimulation && <MatchdayPanel match={match} revision={revision}/>}
       <section className="match-card-panel"><h2>ALINEACIONES <small>Titulares actuales de cada club</small></h2><div className="match-lineups"><Lineup team={resolveTeam(match.homeTeam)}/><Lineup team={resolveTeam(match.awayTeam)}/></div></section>
       {canOperateMatches && <details className="match-corrections"><summary>SANCIONES Y CORRECCIONES</summary><div><SanctionPanel key={`${match.id}-${revision}`} match={match} onChanged={bump}/></div></details>}

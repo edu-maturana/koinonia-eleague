@@ -224,3 +224,9 @@
 .minute-promises-question { min-width: 0; }
 .minute-promises-badge { display: inline-block; margin: 2px 6px 0 0; padding: 2px 6px; background: var(--c-gold-bg); border: 1px solid var(--c-gold-line); font: 700 var(--fs-xs)/1.2 var(--font-ui); letter-spacing: .4px; color: var(--c-ink); }
 .minute-promises-badge.is-disputed { background: var(--c-white); border-color: var(--c-red); color: var(--c-red); }
+
+/* Eliminación directa: recordatorio de configurar la sala con prórroga y penales. */
+.scoreboard-extra-time { flex: 0 0 auto; padding: 3px 7px; border: 1px solid #f2b705; background: #5a4200; color: #fff; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: .5px; white-space: nowrap; }
+button.scoreboard-extra-time { cursor: pointer; }
+button.scoreboard-extra-time:hover { background: #7a5a00; }
+.match-extra-time-note { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid #f2b705; background: rgba(242, 183, 5, .12); }
