@@ -136,7 +136,7 @@ export function RivalryTab({ team, teams = [] }) {
     {rivals.length > 1 && rival && <p className="club-life-hint">CARA A CARA CON {upper(rival.name)}.</p>}
     {h2h && h2h.played > 0 && <div className="rivalry-grid">
       <Card title="CARA A CARA"><Record h2h={h2h}/>
-        {h2h.last.length > 0 && <div className="h2h-last" aria-label="Últimos cruces">{h2h.last.map(game => <EntityLink key={game.matchId} to="match" id={game.matchId} className={`club-form-pill form-${game.result}`} title={gameText(game)}>{game.result}</EntityLink>)}</div>}
+        {h2h.last.length > 0 && <div className="h2h-last" aria-label="Últimos cruces, el más reciente a la derecha" title="Últimos cruces, el más reciente a la derecha">{[...h2h.last].reverse().map(game => <EntityLink key={game.matchId} to="match" id={game.matchId} className={`club-form-pill form-${game.result}`} title={gameText(game)}>{game.result}</EntityLink>)}</div>}
         {streak && <p className="h2h-streak"><Icon name={h2h.streak.kind === 'sin_perder' ? 'star' : 'warning'} size={14}/> VAS {streak}</p>}
       </Card>
       <Card title="LOS RÉCORDS">

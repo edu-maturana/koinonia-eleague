@@ -348,6 +348,6 @@ function Matrix({ history, club }) {
         })}
       </tr>)}</tbody>
     </table></div>
-    <p className="history-note">Cada fila es el club y cada columna su rival: ganados-empatados-perdidos y goles. Verde si le va mejor, rojo si le va peor. Suma ligas, playoffs y copa (sin giras). El detalle de cada cruce está en la pestaña Rivales de cada club.</p>
+    <p className="history-note">Cada fila es el club y cada columna su rival: ganados-empatados-perdidos y goles. Verde si le va mejor, rojo si le va peor. Suma ligas, playoffs y copa (sin giras); el empate de eliminatoria definido por penales cuenta para quien ganó la tanda, como en la ficha. El detalle de cada cruce está en la pestaña Rivales de cada club.</p>
   </Card>;
 }
