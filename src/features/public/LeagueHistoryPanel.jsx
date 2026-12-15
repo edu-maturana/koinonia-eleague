@@ -75,18 +75,26 @@ function Honours({ history, club }) {
   const { totals } = history.records;
   const leagues = [...history.editions].filter(edition => edition.kind === 'league').reverse();
   const cups = [...history.editions].filter(edition => edition.kind === 'cup').reverse();
+  const supercopas = [...history.editions].filter(edition => edition.kind === 'supercopa').reverse();
+  const hambre = [...history.editions].filter(edition => edition.kind === 'hambre').reverse();
+  // Las columnas de Supercopa y Hambre y Sed aparecen cuando alguien ya la ganó.
+  const hasSupercopa = history.honours.some(row => row.supercopas?.length);
+  const hasStars = history.honours.some(row => row.stars?.length);
   return <>
     <div className="history-totals">
-      <span><b>{totals.editions}</b>ligas</span><span><b>{totals.cups}</b>copas GG</span><span><b>{history.tours.length}</b>giras</span>
+      <span><b>{totals.editions}</b>ligas</span><span><b>{totals.cups}</b>copas GG</span>
+      {totals.supercopas > 0 && <span><b>{totals.supercopas}</b>supercopa{totals.supercopas === 1 ? '' : 's'}</span>}
+      {totals.hambreCycles > 0 && <span><b>{totals.hambreCycles}</b>Hambre y Sed</span>}<span><b>{history.tours.length}</b>giras</span>
       <span><b>{totals.matches.toLocaleString('es-CL')}</b>partidos</span><span><b>{totals.goals.toLocaleString('es-CL')}</b>goles</span>
       <span><b>{decimal(totals.goals / Math.max(1, totals.matches))}</b>goles por partido</span>
     </div>
     <Card title="TÍTULOS POR CLUB" className="history-card">
       <div className="table-scroll"><table className="history-table">
-        <thead><tr><th className="left">Club</th><th>Títulos</th><th className="left">Ligas</th><th className="left">Copas GG</th><th title="Finales perdidas">Subcamp.</th><th title="Veces que terminó 1.º la fase regular">1.º fase reg.</th><th>Giras</th></tr></thead>
+        <thead><tr><th className="left">Club</th><th>Títulos</th><th className="left">Ligas</th><th className="left">Copas GG</th>{hasSupercopa && <th className="left">Supercopas</th>}{hasStars && <th className="left" title="Estrellas de Hambre y Sed de Gol">Hambre y Sed</th>}<th title="Finales perdidas">Subcamp.</th><th title="Veces que terminó 1.º la fase regular">1.º fase reg.</th><th>Giras</th></tr></thead>
         <tbody>{history.honours.map(row => <tr key={row.teamId}>
           <td className="left"><Club id={row.teamId} club={club}/></td><td className="strong">{row.total}</td>
           <td className="left"><Labels items={row.leagues} tone="is-league"/></td><td className="left"><Labels items={row.cups} tone="is-cup"/></td>
+          {hasSupercopa && <td className="left"><Labels items={row.supercopas ?? []} tone="is-cup"/></td>}{hasStars && <td className="left"><Labels items={row.stars ?? []} tone="is-cup"/></td>}
           <td>{row.finalsLost || '—'}</td><td>{row.leaderships.length || '—'}</td><td>{row.tours.length || '—'}</td>
         </tr>)}</tbody>
       </table></div>
@@ -111,6 +119,15 @@ function Honours({ history, club }) {
         <ul className="history-list">{cups.map(edition => <li key={edition.id}><b>{edition.label}</b>
           {edition.championTeamId ? <><Club id={edition.championTeamId} club={club}/><small>{edition.final ? `${finalScore(edition.final)} vs ${club(edition.runnerUpTeamId).name}` : ''}</small></> : <small>en juego</small>}</li>)}</ul>
       </Card>
+      {supercopas.length > 0 && <Card title="SUPERCOPA" className="history-card">
+        <ul className="history-list">{supercopas.map(edition => <li key={edition.id}><b>{edition.label}</b>
+          {edition.championTeamId ? <><Club id={edition.championTeamId} club={club}/><small>{edition.final ? `${finalScore(edition.final)} vs ${club(edition.runnerUpTeamId).name}` : ''}</small></> : <small>por jugarse</small>}</li>)}</ul>
+      </Card>}
+      {hambre.length > 0 && <Card title="HAMBRE Y SED DE GOL" className="history-card">
+        <ul className="history-list">{hambre.map(edition => <li key={edition.id}><b>{edition.label}</b>
+          {edition.championTeamId ? <><Club id={edition.championTeamId} club={club}/><small>{edition.final ? `${finalScore(edition.final)} vs ${club(edition.runnerUpTeamId).name}` : ''}{edition.starTeamId ? ' · ★ estrella' : ''}</small></> : <small>en juego</small>}</li>)}</ul>
+        <p className="history-note">Cada ciclo tiene dos ediciones; la estrella es del que gana la Superfinal (o de quien ganó las dos).</p>
+      </Card>}
       <Card title="GIRAS DE PRETEMPORADA" className="history-card">
         <ul className="history-list">{history.tours.map(tour => <li key={tour.id}><b>{tour.name.replace(/^gira\s+por\s+/i, '')}</b><Club id={tour.teamId} club={club}/>{tour.season && <small>{tour.season.replace(/^Koinonia E-League /i, '')}</small>}</li>)}</ul>
       </Card>
@@ -140,7 +157,7 @@ function AllTimeTable({ history, club }) {
   }, [history, seasonOf, phase, order]);
   return <Card title="TABLA HISTÓRICA" className="history-card">
     <div className="history-filters">
-      <Toggle value={phase} onChange={setPhase} options={[['league', 'Fase regular'], ['all', 'Con playoffs y copa']]} label="Qué partidos"/>
+      <Toggle value={phase} onChange={setPhase} options={[['league', 'Fase regular'], ['all', 'Con playoffs y copas']]} label="Qué partidos"/>
       <Toggle value={order} onChange={setOrder} options={[['points', 'Por puntos'], ['ppg', 'Por promedio']]} label="Orden"/>
     </div>
     <div className="table-scroll"><table className="history-table history-alltime">
@@ -257,7 +274,7 @@ function Players({ history, club }) {
       <Card title="MÁS TÍTULOS" className="history-card">
         <ol className="history-rank">{players.titleHolders.slice(0, 10).map(row => <li key={row.playerId}>
           <EntityLink to="player" id={row.playerId} className="history-player-name">{row.name}</EntityLink><b>{row.titles.length}</b><small>{row.titles.map(title => title.edition).join(' · ')}</small></li>)}</ol>
-        <p className="history-note">Cuenta a los que estaban en el plantel del campeón cuando terminó el torneo (ligas y Copa GG).</p>
+        <p className="history-note">Cuenta a los que estaban en el plantel del campeón cuando terminó el torneo (ligas, Copa GG, Supercopa y estrellas de Hambre y Sed).</p>
       </Card>
       <Card title="MÁS EDICIONES EN LA LIGA" className="history-card">
         <ol className="history-rank">{players.veterans.slice(0, 10).map(row => <li key={row.playerId}>
@@ -348,6 +365,6 @@ function Matrix({ history, club }) {
         })}
       </tr>)}</tbody>
     </table></div>
-    <p className="history-note">Cada fila es el club y cada columna su rival: ganados-empatados-perdidos y goles. Verde si le va mejor, rojo si le va peor. Suma ligas, playoffs y copa (sin giras); el empate de eliminatoria definido por penales cuenta para quien ganó la tanda, como en la ficha. El detalle de cada cruce está en la pestaña Rivales de cada club.</p>
+    <p className="history-note">Cada fila es el club y cada columna su rival: ganados-empatados-perdidos y goles. Verde si le va mejor, rojo si le va peor. Suma ligas, playoffs, Copa GG, Supercopa y Hambre y Sed (sin giras); el empate de eliminatoria definido por penales cuenta para quien ganó la tanda, como en la ficha. El detalle de cada cruce está en la pestaña Rivales de cada club.</p>
   </Card>;
 }
