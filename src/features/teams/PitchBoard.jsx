@@ -297,7 +297,7 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
       const shown = playerAtPosition(player, position, chosen);
       const screen = projection.project(position.x, position.y);
       const style = { left: `${screen.x}%`, top: `${screen.y}%`, '--depth-scale': screen.scale, zIndex: selectedId === player.id ? 30 : 1 + Math.round(position.y / 10) };
-      const card = <PitchCard player={shown} editing={editing} selected={selectedId === player.id} style={simulation ? undefined : style} isNew={simulation?.isNew(player)} highlighted={simulation?.isHighlighted(player)} mark={marks?.get(player.id)} chosen={Boolean(chosen)} onPointerDown={onPointerDown(player)} onPointerMove={onPointerMove(player)} onPointerUp={onPointerUp(player)} onClick={onStarterClick(player)}/>;
+      const card = <PitchCard player={shown} editing={editing} selected={selectedId === player.id} style={simulation ? undefined : style} isNew={simulation?.isNew(player)} highlighted={simulation?.isHighlighted(player)} mark={marks?.get(player.id)} chosen={Boolean(chosen) && chosen !== player.position && chosen !== fieldPositionAt(position, player.position)} onPointerDown={onPointerDown(player)} onPointerMove={onPointerMove(player)} onPointerUp={onPointerUp(player)} onClick={onStarterClick(player)}/>;
       return simulation ? <div className="pitch-slot" key={player.id} style={style}>{card}{tools(player)}</div> : <Fragment key={player.id}>{card}</Fragment>;
     })}
   </div> : <p className="empty-copy">NO HAY TITULARES DEFINIDOS.</p>;
