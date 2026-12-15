@@ -595,3 +595,4 @@
 .color-picker-field input[type='color'] { width: 34px; height: 31px; }
 .admin-form .profile-save { grid-column: 1 / -1; justify-self: stretch; }
 @media (max-width: 700px) { .admin-form .profile-colors { grid-template-columns: minmax(0, 1fr); } }
+.player-minutes article { flex-wrap: wrap; } .player-minutes article small { flex-basis: 100%; color: #55607a; font: 500 12px/1.2 'Roboto Condensed', sans-serif; }

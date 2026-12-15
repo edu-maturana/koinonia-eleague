@@ -372,6 +372,7 @@ a.club-form-pill:hover { color: #fff; transform: translateY(-2px); }
 .roster-tag { margin-left: 6px; padding: 1px 5px; font: 700 10px/1.3 'Oswald', sans-serif; letter-spacing: .5px; font-style: normal; color: #fff; white-space: nowrap; }
 .roster-tag.leaving { background: #8c0019; }
 .roster-tag.arriving { background: #0a7a3a; }
+.roster-tag.minutes { color: #062764; background: #d9cfb8; }
 .roster-tag.loan { background: #062764; }
 .pitch-card-exit { position: absolute; top: 4px; right: 2px; padding: 1px 5px; background: #8c0019; color: #fff; font: 700 9px/1.3 'Oswald', sans-serif; letter-spacing: .5px; font-style: normal; z-index: 2; }
 .pitch-card.has-exit-mark .pitch-card-photo { opacity: .65; }
