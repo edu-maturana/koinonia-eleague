@@ -44,8 +44,9 @@ export const FORMATIONS = [
   { key: '4-4-1-1', label: '4-4-1-1 (con SD)', group: 4, slots: [GK_SLOT, ...BACK4, ...MID4, ['SD', 50, 24], ['DC', 50, 12]] },
   { key: '4-2-2-2', label: '4-2-2-2', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 36, 52], ['MCD', 64, 52], ['MO', 30, 30], ['MO', 70, 30], ...TWO_DC] },
   { key: '4-3-1-2', label: '4-3-1-2', group: 4, slots: [GK_SLOT, ...BACK4, ['MC', 26, 46], ['MCD', 50, 50], ['MC', 74, 46], ['MO', 50, 28], ...TWO_DC] },
-  { key: '4-3-3', label: '4-3-3', group: 4, slots: [GK_SLOT, ...BACK4, ...line(42, ['MC', 28], ['MO', 50], ['MC', 72]), ...WINGS3] },
-  { key: '4-1-2-3', label: '4-3-3 con MCD', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 50, 54], ['MC', 32, 40], ['MC', 68, 40], ...WINGS3] },
+  // 4-3-3: doble pivote (2 MCD), un MO y los tres de arriba bien adelantados.
+  { key: '4-3-3', label: '4-3-3', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 36, 52], ['MCD', 64, 52], ['MO', 50, 34], ['EXI', 16, 10], ['DC', 50, 7], ['EXD', 84, 10]] },
+  { key: '4-1-2-3', label: '4-1-2-3', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 50, 54], ['MC', 32, 40], ['MC', 68, 40], ...WINGS3] },
   { key: '4-3-2-1', label: '4-3-2-1 (árbol)', group: 4, slots: [GK_SLOT, ...BACK4, ['MC', 28, 46], ['MCD', 50, 52], ['MC', 72, 46], ['SD', 34, 24], ['SD', 66, 24], ['DC', 50, 12]] },
   { key: '4-2-3-1', label: '4-2-3-1', group: 4, slots: [GK_SLOT, ...BACK4, ...line(50, ['MCD', 36], ['MCD', 64]), ['EXI', 18, 30], ['MO', 50, 30], ['EXD', 82, 30], ['DC', 50, 12]] },
   { key: '4-1-4-1', label: '4-1-4-1', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 50, 54], ...line(34, ['MDI', 14], ['MC', 38], ['MC', 62], ['MDD', 86]), ['DC', 50, 12]] },
@@ -68,7 +69,10 @@ export const FORMATIONS = [
 
 // Las 8 de siempre: sus huecos (y el del SD) deciden el puesto automático de cada titular. Las nuevas se arman con esos
 // mismos puestos, pero no se suman al cálculo para no cambiarle el puesto (y la media) a nadie que ya estaba en la cancha.
-export const CLASSIC_KEYS = ['4-4-2', '4-3-3', '4-2-3-1', '4-1-4-1', '4-5-1', '3-5-2', '3-4-3', '5-3-2'];
+export const CLASSIC_KEYS = ['4-4-2', '4-2-3-1', '4-1-4-1', '4-5-1', '3-5-2', '3-4-3', '5-3-2'];
+// Huecos del puesto automático: las clásicas, la 4-3-3 de antes (MC-MO-MC; la de ahora fija sus puestos) y el SD.
+const OLD_433 = [GK_SLOT, ...BACK4, ...line(42, ['MC', 28], ['MO', 50], ['MC', 72]), ...WINGS3];
+export const AUTO_SLOTS = [...FORMATIONS.filter(formation => CLASSIC_KEYS.includes(formation.key)).flatMap(formation => formation.slots), ...OLD_433, ['SD', 50, 21]];
 
 // Reparte los titulares en los huecos de la formación: primero por puesto exacto, luego por
 // línea y al final cualquiera. Dentro de cada grupo se respeta el orden izquierda → derecha actual.
@@ -99,10 +103,9 @@ export function detectFormation(starters, positionOf) {
 // Puesto EN LA CANCHA de un titular: el del hueco de formación más cercano a donde está (el mismo cálculo del servidor).
 // Un EI puesto de 10 pasa a MP; ante un empate de distancia gana su puesto natural.
 // El SD no sale en ninguna formación: tiene su hueco propio entre el DC y el MO. El servidor usa la misma lista.
-const EXTRA_SLOTS = [['SD', 50, 21]];
 // Solo las 8 clásicas: las nuevas se arman con el puesto del hueco elegido (chosenPosition), para no cambiarle el
 // puesto automático (y la media) a nadie que ya estaba en la cancha.
-const ALL_SLOTS = [...FORMATIONS.filter(({ key }) => CLASSIC_KEYS.includes(key)).flatMap(({ slots }) => slots), ...EXTRA_SLOTS];
+const ALL_SLOTS = AUTO_SLOTS;
 export function fieldPositionAt(point, natural) {
   let best = null;
   for (const [slot, x, y] of ALL_SLOTS) {
