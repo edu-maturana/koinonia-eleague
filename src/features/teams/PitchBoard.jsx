@@ -3,7 +3,7 @@ import { hasCoachBoost } from '../../utils/managerBoosters.js';
 import { endpoints } from '../../api/endpoints.js';
 import { PlayerFace } from '../../components/PlayerFace.jsx';
 import { TeamMark } from '../../components/TeamMark.jsx';
-import { applyFormation, defaultFormationPositions, detectFormation, FORMATIONS, pitchPositionFor, playerAtPosition, fieldPositionAt, positionChoices, ZONE_SPOTS } from '../../utils/formationPositions.js';
+import { applyFormation, CLASSIC_KEYS, defaultFormationPositions, detectFormation, FORMATIONS, pitchPositionFor, playerAtPosition, fieldPositionAt, positionChoices, ZONE_SPOTS } from '../../utils/formationPositions.js';
 import { shortPlayerName } from '../../utils/playerNames.js';
 import { FormFeedback } from '../admin/FormFeedback.jsx';
 import { useApiMutation } from '../admin/useApiMutation.js';
@@ -135,7 +135,7 @@ function PitchCard({ player, selected, swappable, editing, style, onPointerDown,
 // Con bare se omiten cabecera, ayuda y banca.
 // Con simulation los cambios no van a la API: se delegan en sus callbacks (onSwap, onMove,
 // onReorder, onPrice, onResetPrice, onRemove) y cada carta muestra su precio editable.
-export function PitchBoard({ team, starters, substitutes = [], onChanged, readOnly = false, bare = false, simulation = null, className = '', aside = null, actions = null, marks = null }) {
+export function PitchBoard({ team, starters, substitutes = [], onChanged, readOnly = false, bare = false, simulation = null, className = '', aside = null, actions = null, marks = null, handlers = null, title = 'ALINEACIÓN', hintText = '' }) {
   const editing = !readOnly;
   const [selectedId, setSelectedId] = useState(null);
   const [localPositions, setLocalPositions] = useState({});
@@ -154,12 +154,19 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
   const positionOf = player => localPositions[player.id] ?? pitchPositionFor(player, defaults);
   const chosenOf = player => (player.id in localChosen ? localChosen[player.id] : player.chosenPosition) ?? null;
   const done = () => { setSelectedId(null); onChanged?.(); };
-  const apiSwap = useApiMutation(({ starterId, substituteId }, signal) => endpoints.swapSquadMembers(team.id, starterId, substituteId, signal), { onSuccess: done });
-  // Reordena la banca intercambiando dos suplentes; los titulares mantienen su orden.
-  const apiReorder = useApiMutation((bench, signal) => endpoints.updateSquadOrder(team.id, [...starters, ...bench].map((player, index) => ({ playerId: player.id, squadOrder: index + 1 })), signal), { onSuccess: done });
-  // Mover sin puesto vuelve al automático; con `chosenPosition` (intercambio de titulares) el puesto viaja con el lugar.
-  const apiMove = useApiMutation((updates, signal) => Promise.all(updates.map(({ id, x, y, ...rest }) => endpoints.updateSquadMember(team.id, id, { pitchX: x, pitchY: y, ...('chosenPosition' in rest ? { chosenPosition: rest.chosenPosition } : {}) }, signal))), { onSuccess: done });
-  const apiChoose = useApiMutation(({ id, chosenPosition }, signal) => endpoints.updateSquadMember(team.id, id, { chosenPosition }, signal), { onSuccess: done });
+  // `handlers` cambia a dónde se guarda (la nómina de un partido en vez de la cancha del club); la cancha funciona igual.
+  const api = handlers ?? {
+    swap: ({ starterId, substituteId }, signal) => endpoints.swapSquadMembers(team.id, starterId, substituteId, signal),
+    // Reordena la banca intercambiando dos suplentes; los titulares mantienen su orden.
+    reorder: (bench, signal) => endpoints.updateSquadOrder(team.id, [...starters, ...bench].map((player, index) => ({ playerId: player.id, squadOrder: index + 1 })), signal),
+    // Mover sin puesto vuelve al automático; con `chosenPosition` (intercambio de titulares) el puesto viaja con el lugar.
+    move: (updates, signal) => Promise.all(updates.map(({ id, x, y, ...rest }) => endpoints.updateSquadMember(team.id, id, { pitchX: x, pitchY: y, ...('chosenPosition' in rest ? { chosenPosition: rest.chosenPosition } : {}) }, signal))),
+    choose: ({ id, chosenPosition }, signal) => endpoints.updateSquadMember(team.id, id, { chosenPosition }, signal),
+  };
+  const apiSwap = useApiMutation((args, signal) => api.swap(args, signal), { onSuccess: done });
+  const apiReorder = useApiMutation((args, signal) => api.reorder(args, signal), { onSuccess: done });
+  const apiMove = useApiMutation((args, signal) => api.move(args, signal), { onSuccess: done });
+  const apiChoose = useApiMutation((args, signal) => api.choose(args, signal), { onSuccess: done });
   // En simulación el mismo flujo corre en local y al instante.
   const local = handler => ({ loading: false, execute: args => { handler(args); done(); } });
   const swap = simulation ? local(({ starterId, substituteId }) => simulation.onSwap({ starterId, substituteId, position: positionOf(starters.find(player => player.id === starterId)) })) : apiSwap;
@@ -235,20 +242,25 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
     const formation = FORMATIONS.find(item => item.key === event.target.value);
     if (!formation || busy) return;
     const placed = applyFormation(starters, formation, positionOf);
+    // Las 8 clásicas dejan el puesto automático; en las nuevas cada uno juega del puesto de su hueco (queda como elegido).
+    const classic = CLASSIC_KEYS.includes(formation.key);
+    const chosenFor = id => (classic ? null : placed[id].position);
     setLocalPositions(placed);
-    setLocalChosen(Object.fromEntries(starters.map(player => [player.id, null])));
+    setLocalChosen(Object.fromEntries(starters.map(player => [player.id, placed[player.id] ? chosenFor(player.id) : null])));
     setSelectedId(null);
-    move.execute(Object.entries(placed).map(([id, { x, y }]) => ({ id: starters.find(player => String(player.id) === id).id, x, y })));
+    move.execute(Object.entries(placed).map(([id, { x, y }]) => ({ id: starters.find(player => String(player.id) === id).id, x, y, chosenPosition: chosenFor(id) })));
   };
   const formationPicker = editing && starters.length > 0 && <label className="pitch-board-formation">FORMACIÓN
     <select value={currentFormation ?? ''} onChange={onFormation} disabled={busy}>
       <option value="" disabled>Personalizada</option>
-      {FORMATIONS.map(item => <option key={item.key} value={item.key}>{item.key}</option>)}
+      {[4, 3, 5].map(group => <optgroup key={group} label={`${group} ATRÁS`}>
+        {FORMATIONS.filter(item => item.group === group).map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+      </optgroup>)}
     </select>
   </label>;
   const hint = readOnly ? '' : selected
     ? <>{shortPlayerName(selected)} seleccionado: {selectedIsBench ? 'toca un titular para que entre, u otro suplente para cambiar el orden de la banca.' : 'elige su puesto en el menú, toca un suplente para hacer el cambio u otro titular para intercambiar lugares.'} {!simulation && <><button type="button" className="pitch-board-link" onClick={() => openPlayer(selected)}>Ver ficha →</button> </>}<button type="button" className="pitch-board-link" onClick={() => setSelectedId(null)}>Cancelar</button></>
-    : simulation ? 'Arrastra las cartas para moverlas, toca dos para intercambiarlas y toca el precio para editarlo. Nada de esto modifica el plantel real.' : '';
+    : hintText ? hintText : simulation ? 'Arrastra las cartas para moverlas, toca dos para intercambiarlas y toca el precio para editarlo. Nada de esto modifica el plantel real.' : '';
   const tools = player => <SimulationTools name={shortPlayerName(player)} value={simulation.priceOf(player)} edited={simulation.isEdited(player)} onPrice={value => simulation.onPrice(player, value)} onReset={() => simulation.onResetPrice(player)} onRemove={() => simulation.onRemove(player)}/>;
   useEffect(() => {
     if (!selectedId) return undefined;
@@ -292,7 +304,7 @@ export function PitchBoard({ team, starters, substitutes = [], onChanged, readOn
 
   if (bare) return <div className="pitch-board pitch-board-bare" style={cardColors}>{field}</div>;
   return <section className={`club-card pitch-board is-editing ${className}`} style={cardColors}>
-    <header><h3>ALINEACIÓN <small>{starters.length} TITULARES · {substitutes.length} SUPLENTES</small></h3>{aside}</header>
+    <header><h3>{title} <small>{starters.length} TITULARES · {substitutes.length} SUPLENTES</small></h3>{aside}</header>
     {/* La misma carta muestra hasta tres medias según dónde se mire: aquí manda el puesto en la cancha. */}
     <p className="pitch-legend"><b>84</b> media en el puesto donde juega, con los potenciadores del DT · <em>81</em> la misma sin DT. En la ficha del jugador y en contratos va la media de su puesto natural.</p>
     {(busy || hint) && <p className="pitch-board-hint" role="status">{busy ? 'GUARDANDO…' : hint}</p>}
