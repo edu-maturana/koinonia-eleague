@@ -334,3 +334,7 @@
 .match-sheet .pitch-board { padding: 0; border: 0; background: transparent; box-shadow: none; }
 .match-sheet .pitch-board > header, .match-sheet .pitch-legend { display: none; }
 .match-sheet .pitch-board-tools { margin: 0 0 6px; }
+
+.match-sheet-untracked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.match-sheet-untracked p { margin: 0; flex: 1 1 280px; }
+.match-sub-form .match-sheet-hint { font-size: .85rem; opacity: .8; margin: 12px 0 4px; }

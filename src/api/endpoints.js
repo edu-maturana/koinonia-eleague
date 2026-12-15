@@ -51,6 +51,7 @@ export const endpoints = {
   tournamentPrizes: (tournamentId, signal) => get(`/tournaments/${tournamentId}/prizes`, null, signal),
   grantTournamentPrizes: (tournamentId, body, signal) => apiClient.post(`/admin/tournaments/${tournamentId}/prizes`, body, { actor: 'web', signal }),
   scorers: (tournamentId, signal) => get(`/tournaments/${tournamentId}/scorers`, null, signal),
+  tournamentMinutes: (tournamentId, signal) => get(`/tournaments/${tournamentId}/minutes`, null, signal),
   // Zonas según el formato real del torneo, forma (últimos 5) y puesto fecha a fecha.
   tournamentProgression: (tournamentId, signal) => get(`/tournaments/${tournamentId}/progression`, null, signal),
   // Proyección "de mentira": el POST no escribe nada, solo manda los resultados fijados del escenario.
@@ -63,6 +64,8 @@ export const endpoints = {
   resetMatchLineup: (matchId, teamId, signal) => apiClient.delete(`/matches/${matchId}/lineup/${teamId}`, {}, { actor: 'web', signal }),
   moveMatchLineup: (matchId, teamId, moves, signal) => apiClient.patch(`/matches/${matchId}/lineup/${teamId}`, { moves }, { actor: 'web', signal }),
   addSubstitutions: (matchId, substitutions, signal) => apiClient.post(`/matches/${matchId}/substitutions`, { substitutions }, { actor: 'web', signal }),
+  swapMatchLineup: (matchId, body, signal) => apiClient.post(`/matches/${matchId}/lineup/swap`, body, { actor: 'web', signal }),
+  trackMatchSheet: (matchId, signal) => apiClient.post(`/matches/${matchId}/sheet/track`, {}, { actor: 'web', signal }),
   removeSubstitution: (matchId, substitutionId, signal) => apiClient.delete(`/matches/${matchId}/substitutions/${substitutionId}`, {}, { actor: 'web', signal }),
   transfers: (query, signal) => get('/market/transfers', query, signal),
   trades: (query, signal) => get('/market/trades', query, signal),

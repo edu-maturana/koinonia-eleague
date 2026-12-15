@@ -67,7 +67,7 @@ function BallonVote({ tournament, voting, onVoted }) {
     <ul className="ballon-shortlist">{voting.shortlist.map(candidate => {
       const chosen = myVote?.playerId === candidate.playerId;
       return <li key={candidate.playerId} className={chosen ? 'is-chosen' : ''}>
-        <div><EntityLink to="player" id={candidate.playerId}><b>{upper(candidate.name)}</b></EntityLink><small>{upper(candidate.teamName)} · {upper(candidate.reasons.join(' · '))}</small></div>
+        <div><EntityLink to="player" id={candidate.playerId}><b>{upper(candidate.name)}</b></EntityLink><small>{upper(candidate.teamName)} · {upper(candidate.reasons.join(' · '))}{candidate.minutes != null ? ` · ${candidate.minutes}' EN ${candidate.matchesPlayed} PJ` : ''}</small></div>
         {teamId && <Button size="sm" variant={chosen ? 'primary' : 'ghost'} disabled={vote.loading || chosen} onClick={() => vote.execute({ teamId, playerId: candidate.playerId })}>{chosen ? 'TU VOTO' : 'VOTAR'}</Button>}
       </li>;
     })}</ul>

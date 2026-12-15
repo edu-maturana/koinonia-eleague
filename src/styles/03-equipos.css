@@ -597,3 +597,12 @@
 @media (max-width: 700px) { .admin-form .profile-colors { grid-template-columns: minmax(0, 1fr); } }
 .player-minutes article { flex-wrap: wrap; } .player-minutes article small { flex-basis: 100%; color: #55607a; font: 500 12px/1.2 'Roboto Condensed', sans-serif; }
 .player-face-editor { display: grid; gap: 12px; justify-items: start; } .player-face-editor .screen-face { width: 120px; height: 120px; } .player-face-editor label { display: grid; gap: 4px; font: 600 12px/1 'Oswald', sans-serif; } .player-face-editor input[type=url] { min-width: 280px; padding: 6px; } .player-face-editor form { display: grid; gap: 6px; }
+
+/* Minutos del torneo (nómina llevada) */
+.tournament-minutes .minutes-highlights { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.tournament-minutes .minutes-highlights li { display: flex; flex-direction: column; gap: 2px; }
+.tournament-minutes .minutes-highlights small { opacity: .7; letter-spacing: .06em; }
+.minutes-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.minutes-table th, .minutes-table td { padding: 4px 6px; text-align: right; }
+.minutes-table th:first-child, .minutes-table td:first-child { text-align: left; }
+.minutes-table td small { opacity: .65; }

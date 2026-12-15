@@ -31,6 +31,8 @@ function SubstitutionModal({ match, team, pending, names, onClose, onDone }) {
   const [minute, setMinute] = useState('');
   const [addedTime, setAddedTime] = useState('0');
   const save = useApiMutation((body, signal) => endpoints.addSubstitutions(match.id, [body], signal), { onSuccess: () => { onDone(); onClose(); } });
+  // No fue un cambio: el once inicial estaba mal anotado (el que "entra" jugó desde el minuto 0).
+  const fix = useApiMutation(signal => endpoints.swapMatchLineup(match.id, { starterId: pending.outId, benchId: pending.inId }, signal), { onSuccess: () => { onDone(); onClose(); } });
   const submit = event => {
     event.preventDefault();
     save.execute({ teamId: team.id, outId: pending.outId, inId: pending.inId, minute: Number(minute), addedTime: Number(addedTime) || 0 });
@@ -42,6 +44,11 @@ function SubstitutionModal({ match, team, pending, names, onClose, onDone }) {
       <label>+ DESCUENTO<input type="number" min="0" max="30" value={addedTime} onChange={event => setAddedTime(event.target.value)}/></label>
       <button type="submit" disabled={save.loading || minute === ''}>{save.loading ? 'ANOTANDO…' : 'ANOTAR CAMBIO'}</button>
       <FormFeedback mutation={save}/>
+      {pending.canFixLineup && <>
+        <p className="match-sheet-hint">¿No fue un cambio? Si {names.get(pending.inId)} jugó desde el inicio en lugar de {names.get(pending.outId)}, corrige el once:</p>
+        <button type="button" className="ghost" disabled={fix.loading} onClick={() => fix.execute()}>{fix.loading ? 'CORRIGIENDO…' : 'CORREGIR EL ONCE INICIAL'}</button>
+        <FormFeedback mutation={fix}/>
+      </>}
     </form>
   </Modal>;
 }
@@ -73,7 +80,12 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
     },
     // Antes del partido: el suplente toma el lugar y el puesto del titular. En vivo es un cambio: pide el minuto.
     swap: ({ starterId, substituteId }, signal) => {
-      if (live) { setPendingSub({ outId: starterId, inId: substituteId }); return Promise.resolve(null); }
+      if (live) {
+        // Corregir el once solo tiene sentido si el que sale era titular y el que entra estaba en el banco desde el inicio.
+        const canFixLineup = sheetTeam.starters.some(row => row.playerId === starterId) && sheetTeam.bench.some(row => row.playerId === substituteId);
+        setPendingSub({ outId: starterId, inId: substituteId, canFixLineup });
+        return Promise.resolve(null);
+      }
       const out = starters.find(player => player.id === starterId);
       const comes = bench.find(player => player.id === substituteId);
       const at = spotOf(out, starters);
@@ -138,12 +150,26 @@ function SubstitutionTimeline({ match, sheet, onChanged }) {
   </li>)}</ol><FormFeedback mutation={undo}/></div>;
 }
 
+// En vivo sin nadie llevando la nómina: los minutos de este partido no van a contar (ánimo, primas, estadísticas).
+function UntrackedNotice({ match, onChanged }) {
+  const { canEditTeam } = useAuth();
+  const track = useApiMutation(signal => endpoints.trackMatchSheet(match.id, signal), { onSuccess: onChanged });
+  if (match.status !== 'live' || match.sheet?.tracked || match.simulated) return null;
+  const mine = [match.homeTeam?.id, match.awayTeam?.id].some(teamId => teamId && canEditTeam(teamId));
+  return <div className="match-sheet-warning match-sheet-untracked">
+    <p>⏱️ Nadie está llevando la nómina de este partido: si no se anotan los cambios, sus minutos no cuentan (ánimo, primas por partido ni estadísticas). Anótalos aquí o díctalos a cheeto en la llamada.</p>
+    {mine && <button type="button" disabled={track.loading} onClick={() => track.execute()}>{track.loading ? 'MARCANDO…' : 'YO LLEVO LA NÓMINA (SIN CAMBIOS AÚN)'}</button>}
+    <FormFeedback mutation={track}/>
+  </div>;
+}
+
 export function MatchSheetPanel({ match, resolveTeam, onChanged }) {
   const sheet = match.sheet;
   const teams = [resolveTeam(match.homeTeam), resolveTeam(match.awayTeam)];
   const subtitle = match.status === 'pending' ? 'Vale solo para este partido'
     : match.status === 'live' ? `En cancha ahora · hasta ${sheet.maxSubs} cambios` : `Minutos jugados${sheet.length === 120 ? ' (con alargue)' : ''}`;
   return <section className="match-card-panel match-sheet"><h2>NÓMINA <small>{subtitle}</small></h2>
+    <UntrackedNotice match={match} onChanged={onChanged}/>
     {sheet.problems?.length > 0 && <p className="match-sheet-warning">⚠️ {sheet.problems.join(' · ')}</p>}
     <div className="match-lineups">{teams.map(team => <TeamSheet key={team?.id} match={match} team={team} maxSubs={sheet.maxSubs} sheetTeam={sheet.teams?.find(entry => entry.teamId === team?.id)} onChanged={onChanged}/>)}</div>
     {match.status !== 'pending' && <SubstitutionTimeline match={match} sheet={sheet} onChanged={onChanged}/>}

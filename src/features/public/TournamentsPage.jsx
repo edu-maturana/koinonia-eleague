@@ -15,7 +15,7 @@ import { useApiQuery } from './useApiQuery.js';
 import { useLiveStandings } from './useLiveStandings.js';
 import { playedKey, useTableProgression } from './useTableProgression.js';
 import { SeasonBumpChart } from './SeasonBumpChart.jsx';
-import { ScorersList, TournamentScorers } from './TournamentScorers.jsx';
+import { ScorersList, TournamentMinutes, TournamentScorers } from './TournamentScorers.jsx';
 import { Button, Notice, useEmbedded } from '../../ui/index.js';
 
 /**
@@ -271,7 +271,7 @@ function TournamentWorkspace({ tournamentId, teams, onChanged, onDeleted, hideNa
           ? <section className="workspace-panel standings-workspace-panel"><h3>CLASIFICACIÓN POR GRUPOS</h3><div className="tournament-groups">{groupLabels.map(groupLabel => <GroupStandings key={groupLabel} tournamentId={tournamentId} groupLabel={groupLabel} resolveTeam={resolveTeam}/>)}</div></section>
           : <section className="workspace-panel standings-workspace-panel"><h3>TABLA DE POSICIONES</h3><DataState query={standings}/>{standingRows.length > 0 && <StandingsTable rows={standingRows} resolveTeam={resolveTeam} progression={data?.format === 'league' ? progression.data : null} zones={data?.format === 'league' && data?.championPolicy !== 'regular_season'}/>} {regularChampion && <div className="playoff-champion" role="status"><span aria-hidden="true">🏆</span><TeamMark team={regularChampion}/><strong>CAMPEÓN: {regularChampion.name}</strong></div>}</section>)}
         {workspaceTab === 'standings' && groupLabels.length === 0 && data.format === 'league' && progression.data && <SeasonBumpChart progression={progression.data} resolveTeam={resolveTeam}/>}
-        {workspaceTab === 'scorers' && <ScorersList query={scorers} resolveTeam={resolveTeam}/>}
+        {workspaceTab === 'scorers' && <><ScorersList query={scorers} resolveTeam={resolveTeam}/><TournamentMinutes tournamentId={tournamentId} resolveTeam={resolveTeam}/></>}
         {workspaceTab === 'playoffs' && data.format === 'league' && <PlayoffsSection tournamentId={tournamentId} resolveTeam={resolveTeam} playoffsEnabled={data.championPolicy !== 'regular_season'}/>}
         {workspaceTab === 'awards' && (data.format === 'league' && data.competitorKind !== 'national_team'
           ? <AwardsPanel tournament={data} resolveTeam={resolveTeam}/>
