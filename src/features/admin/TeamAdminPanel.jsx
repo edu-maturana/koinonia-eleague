@@ -63,6 +63,7 @@ export function ProfileForm({ team, onChanged, onSaved }) {
     imageUrl: source.imageUrl ?? '',
     championImageUrl: source.championImageUrl ?? '',
     cupChampionImageUrl: source.cupChampionImageUrl ?? '',
+    supercopaChampionImageUrl: source.supercopaChampionImageUrl ?? '',
     colors: {
       primary: source.colors?.primary ?? fallbackKitColors.team.shirt,
       secondary: source.colors?.secondary ?? fallbackKitColors.team.shorts,
@@ -82,6 +83,7 @@ export function ProfileForm({ team, onChanged, onSaved }) {
       <ImageTile label="EMBLEMA" hint="Escudo del club" value={form.imageUrl} entityId={team.id} onChange={setField('imageUrl')}/>
       <ImageTile label="CAMPEÓN E-LEAGUE" hint="Imagen de la noticia cuando el equipo gana la Koinonia E-League" fallbackNote="USA EL EMBLEMA" value={form.championImageUrl} entityId={team.id} onChange={setField('championImageUrl')}/>
       <ImageTile label="CAMPEÓN COPA GG" hint="Imagen de la noticia cuando el equipo gana la Copa Grande Giocatore" fallbackNote="USA LA DE E-LEAGUE" value={form.cupChampionImageUrl} entityId={team.id} onChange={setField('cupChampionImageUrl')}/>
+      <ImageTile label="CAMPEÓN SUPERCOPA" hint="Imagen de la noticia cuando el equipo gana la Supercopa" fallbackNote="USA LA DE COPA GG" value={form.supercopaChampionImageUrl} entityId={team.id} onChange={setField('supercopaChampionImageUrl')}/>
       <small>JPG, PNG, WEBP, GIF O AVIF · MÁXIMO 5 MB. Si no subes una imagen de campeón, la noticia usa la de más arriba. La pipeta de los colores sirve sobre el emblema.</small>
     </fieldset>
     {/* Los tres colores en su propia fila (uno debajo del otro en el teléfono) y el botón de guardar a todo el ancho. */}
