@@ -328,3 +328,9 @@
 .match-sub-form input { max-width: 120px; padding: 6px; font-size: 16px; }
 .incident-sub em { color: #55607a; font-size: 12px; }
 @media (max-width: 900px) { .match-sheet .match-lineups { grid-template-columns: 1fr; } }
+/* Nómina sin marcos repetidos: solo la cancha y la banca de cada club. */
+.match-sheet .match-lineup { padding: 0; border: 0; background: transparent; }
+.match-sheet .match-lineup-watermark { display: none; }
+.match-sheet .pitch-board { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.match-sheet .pitch-board > header, .match-sheet .pitch-legend { display: none; }
+.match-sheet .pitch-board-tools { margin: 0 0 6px; }

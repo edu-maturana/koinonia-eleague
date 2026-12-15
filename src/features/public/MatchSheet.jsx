@@ -84,18 +84,19 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
   };
 
   const suspended = sheetTeam.starters.filter(row => row.suspended);
-  const tag = status === 'pending' ? (sheetTeam.prepared ? 'PREPARADA PARA ESTE PARTIDO' : 'LA CANCHA DEL CLUB') : live ? `CAMBIOS ${sheetTeam.subsUsed ?? 0}/${maxSubs}` : 'FINAL';
+  // Solo se marca lo que no es obvio: un once armado para este partido, o los cambios usados en vivo.
+  const tag = status === 'pending' ? (sheetTeam.prepared ? 'PREPARADA' : null) : live ? `CAMBIOS ${sheetTeam.subsUsed ?? 0}/${maxSubs}` : null;
   const actions = editable && status === 'pending' && sheetTeam.prepared
     ? <button type="button" className="pitch-board-link" disabled={reset.loading} onClick={() => reset.execute()}>↺ VOLVER A LA DEL CLUB</button> : null;
   const hint = !editable ? '' : live
-    ? 'Toca un jugador en cancha y después uno del banco para hacer un cambio (te pide el minuto). Arrastra o elige formación para cambiar el dibujo.'
-    : 'Este once vale solo para este partido: la cancha del club no cambia. Al iniciar, si alguien no puede jugar, entra el primero del banco en su lugar.';
+    ? 'Cambio: toca al que sale y después al que entra.'
+    : '';
 
   if (status === 'finished' || status === 'cancelled') return <div className="match-lineup"><div className="match-lineup-watermark" aria-hidden="true"><TeamMark team={team}/></div>
     <h3>{team?.name ?? 'CLUB'}</h3><MinutesList sheetTeam={sheetTeam}/></div>;
 
   return <div className="match-lineup match-sheet-team"><div className="match-lineup-watermark" aria-hidden="true"><TeamMark team={team}/></div>
-    <h3>{team?.name ?? 'CLUB'} <small className="match-sheet-tag">{tag}</small></h3>
+    <h3>{team?.name ?? 'CLUB'}{tag && <small className="match-sheet-tag">{tag}</small>}</h3>
     {suspended.length > 0 && <p className="match-sheet-warning">🟥 {suspended.map(row => row.name).join(', ')} {suspended.length === 1 ? 'está suspendido' : 'están suspendidos'}: al iniciar entra el primero del banco.</p>}
     {loading ? <p className="empty-copy">CARGANDO…</p>
       : <PitchBoard team={team} starters={starters} substitutes={bench} readOnly={!editable} handlers={handlers} onChanged={onChanged} title={live ? 'EN CANCHA' : 'ONCE DEL PARTIDO'} hintText={hint} actions={actions} className="match-sheet-board"/>}
@@ -140,7 +141,7 @@ function SubstitutionTimeline({ match, sheet, onChanged }) {
 export function MatchSheetPanel({ match, resolveTeam, onChanged }) {
   const sheet = match.sheet;
   const teams = [resolveTeam(match.homeTeam), resolveTeam(match.awayTeam)];
-  const subtitle = match.status === 'pending' ? 'Once y dibujo de cada club para este partido'
+  const subtitle = match.status === 'pending' ? 'Vale solo para este partido'
     : match.status === 'live' ? `En cancha ahora · hasta ${sheet.maxSubs} cambios` : `Minutos jugados${sheet.length === 120 ? ' (con alargue)' : ''}`;
   return <section className="match-card-panel match-sheet"><h2>NÓMINA <small>{subtitle}</small></h2>
     {sheet.problems?.length > 0 && <p className="match-sheet-warning">⚠️ {sheet.problems.join(' · ')}</p>}
