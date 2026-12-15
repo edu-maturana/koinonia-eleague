@@ -298,3 +298,33 @@
 .fixture-featured-tag { display: block; padding: 2px 6px; background: var(--c-yellow); color: var(--c-navy-900); font: 700 10px/1.3 var(--font-ui); letter-spacing: .06em; text-align: center; }
 /* Partido de la fecha que además es clásico/derbi: la franja de la rivalidad queda como borde de arriba y la etiqueta debajo, sin pisarse. */
 .fixture-card.fixture-featured.fixture-derby .fixture-featured-tag { margin-top: 4px; }
+
+/* Nómina del partido: once y dibujo de cada club para este partido, cambios con minuto y minutos jugados. */
+.match-sheet .match-lineups { align-items: start; }
+.match-sheet-team .pitch-board { position: relative; z-index: 1; margin: 0; }
+.match-sheet-tag { padding: 2px 6px; border: 2px solid #062764; color: #062764; background: #ffd42a; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: .05em; }
+.match-sheet-warning { position: relative; z-index: 1; margin: 0 0 8px; padding: 6px 8px; border-left: 4px solid #a90020; background: #fbe9e7; font: 500 13px/1.35 'Roboto Condensed', sans-serif; }
+.match-sheet-gone { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 0; color: #55607a; font: 500 12px/1.3 'Roboto Condensed', sans-serif; }
+.match-minutes { position: relative; z-index: 1; display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.match-minutes li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto 42px; align-items: center; gap: 6px; padding: 4px 6px; background: #fff; border: 1px solid #d9cfb8; font: 500 14px/1.2 'Roboto Condensed', sans-serif; }
+.match-minutes li.entered { background: #eef6ee; }
+.match-minutes li b { color: #062764; font-family: 'Oswald', sans-serif; text-align: center; }
+.match-minutes li small { color: #55607a; font-size: 11px; }
+.match-minutes li strong { color: #062764; font: 600 15px/1 'Oswald', sans-serif; text-align: right; }
+.match-minutes-marks { display: flex; gap: 4px; }
+.match-minutes-marks em, .match-sub-timeline em { font-style: normal; font: 600 12px/1 'Oswald', sans-serif; }
+.sub-in { color: #167a45; }
+.sub-out { color: #a90020; }
+.sub-red { color: #a90020; }
+.match-sub-timeline { margin-top: 12px; }
+.match-sub-timeline h3 { margin: 0 0 6px; color: #062764; font: 600 15px/1.1 'Oswald', sans-serif; }
+.match-sub-timeline ol { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.match-sub-timeline li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 6px; background: #fff; border: 1px solid #d9cfb8; font: 500 14px/1.2 'Roboto Condensed', sans-serif; }
+.match-sub-timeline li b { min-width: 40px; color: #062764; font-family: 'Oswald', sans-serif; }
+.match-sub-timeline li small { color: #55607a; }
+.match-sub-form { display: grid; gap: 10px; }
+.match-sub-form p { display: flex; gap: 14px; margin: 0; font: 600 18px/1.2 'Oswald', sans-serif; }
+.match-sub-form label { display: grid; gap: 4px; font: 600 12px/1 'Oswald', sans-serif; }
+.match-sub-form input { max-width: 120px; padding: 6px; font-size: 16px; }
+.incident-sub em { color: #55607a; font-size: 12px; }
+@media (max-width: 900px) { .match-sheet .match-lineups { grid-template-columns: 1fr; } }

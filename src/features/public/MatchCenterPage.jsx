@@ -15,6 +15,7 @@ import { useApiQuery } from './useApiQuery.js';
 import { PitchBoard } from '../teams/PitchBoard.jsx';
 import { useAuth } from '../../app/AuthGate.jsx';
 import { MatchdayPanel } from './MatchdayPanel.jsx';
+import { MatchSheetPanel } from './MatchSheet.jsx';
 import { startStadiumAmbience } from '../../audio/synth.js';
 import { PixelStadium, useLiveMatchFx, useMatchFx } from './MatchFx.jsx';
 
@@ -32,13 +33,15 @@ function groupedGoals(goals, teamId) {
 function Incidents({ match }) {
   const goals = Array.isArray(match.goals) ? match.goals : [];
   const redCards = Array.isArray(match.redCards) ? match.redCards : [];
+  const substitutions = Array.isArray(match.sheet?.substitutions) ? match.sheet.substitutions : [];
   const side = teamId => <ul>
     {groupedGoals(goals, teamId).map(goal => <li key={goal.id}><span aria-hidden="true">⚽</span><EntityLink to="player" id={goal.playerId}>{goal.playerName ?? 'JUGADOR'}</EntityLink>{goal.count > 1 && <small>×{goal.count}</small>}{goal.minutes.length > 0 && <small>{goal.minutes.map(minute => `${minute}'`).join(', ')}</small>}{Boolean(goal.isOwnGoal) && <em>AUTOGOL</em>}</li>)}
     {redCards.filter(card => card.teamId === teamId).map(card => <li key={card.id} className="incident-red"><span aria-hidden="true">🟥</span><EntityLink to="player" id={card.playerId}>{card.playerName}</EntityLink>{card.minute != null && <small>{card.minute}'</small>}</li>)}
+    {substitutions.filter(item => item.teamId === teamId).map(item => <li key={item.id} className="incident-sub"><span aria-hidden="true">⇄</span><EntityLink to="player" id={item.inId}>{item.inName}</EntityLink><em>por {item.outName}</em><small>{item.label}</small></li>)}
   </ul>;
-  const empty = !goals.length && !redCards.length;
+  const empty = !goals.length && !redCards.length && !substitutions.length;
   return <section className="match-card-panel match-incidents-panel"><h2>INCIDENCIAS</h2>
-    {empty ? <p className="empty-copy">{match.status === 'pending' ? 'El partido aún no comienza.' : 'Sin goles ni tarjetas registradas.'}</p>
+    {empty ? <p className="empty-copy">{match.status === 'pending' ? 'El partido aún no comienza.' : 'Sin goles, tarjetas ni cambios registrados.'}</p>
       : <div className="match-incidents"><div><h3>{match.homeTeam?.name}</h3>{side(match.homeTeam?.id)}</div><div><h3>{match.awayTeam?.name}</h3>{side(match.awayTeam?.id)}</div></div>}
   </section>;
 }
@@ -203,7 +206,9 @@ export function MatchCenterPage({ matchId, teams = [], navigate }) {
     {match && <>
       {suspendedOpen && !replaying && !loadingSimulation && (match.suspended?.length > 0 || match.extraTime) && <SuspendedModal match={match} onClose={closeSuspended}/>}
       {!replaying && !loadingSimulation && <MatchdayPanel match={match} revision={revision}/>}
-      <section className="match-card-panel"><h2>ALINEACIONES <small>Titulares actuales de cada club</small></h2><div className="match-lineups"><Lineup team={resolveTeam(match.homeTeam)}/><Lineup team={resolveTeam(match.awayTeam)}/></div></section>
+      {/* Con nómina del partido (desde que existe): el once de cada club para este partido. Partidos viejos: la cancha actual del club. */}
+      {match.sheet ? <MatchSheetPanel match={match} resolveTeam={resolveTeam} onChanged={bump}/>
+        : <section className="match-card-panel"><h2>ALINEACIONES <small>Titulares actuales de cada club</small></h2><div className="match-lineups"><Lineup team={resolveTeam(match.homeTeam)}/><Lineup team={resolveTeam(match.awayTeam)}/></div></section>}
       {canOperateMatches && <details className="match-corrections"><summary>SANCIONES Y CORRECCIONES</summary><div><SanctionPanel key={`${match.id}-${revision}`} match={match} onChanged={bump}/></div></details>}
     </>}
   </section></main>;

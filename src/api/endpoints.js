@@ -58,6 +58,12 @@ export const endpoints = {
   projectionScenario: (tournamentId, body, signal) => apiClient.post(`/tournaments/${tournamentId}/projection`, body, { signal, timeoutMs: 30000 }),
   matches: (query, signal) => get('/matches', query, signal),
   match: (matchId, signal) => get(`/matches/${matchId}`, null, signal),
+  // Nómina del partido: el once y el dibujo de cada club para ESE partido (la cancha del club no cambia) y los cambios.
+  prepareMatchLineup: (matchId, teamId, body, signal) => apiClient.put(`/matches/${matchId}/lineup/${teamId}`, body, { actor: 'web', signal }),
+  resetMatchLineup: (matchId, teamId, signal) => apiClient.delete(`/matches/${matchId}/lineup/${teamId}`, {}, { actor: 'web', signal }),
+  moveMatchLineup: (matchId, teamId, moves, signal) => apiClient.patch(`/matches/${matchId}/lineup/${teamId}`, { moves }, { actor: 'web', signal }),
+  addSubstitutions: (matchId, substitutions, signal) => apiClient.post(`/matches/${matchId}/substitutions`, { substitutions }, { actor: 'web', signal }),
+  removeSubstitution: (matchId, substitutionId, signal) => apiClient.delete(`/matches/${matchId}/substitutions/${substitutionId}`, {}, { actor: 'web', signal }),
   transfers: (query, signal) => get('/market/transfers', query, signal),
   trades: (query, signal) => get('/market/trades', query, signal),
   marketMoves: (query, signal) => get('/market/moves', query, signal),
