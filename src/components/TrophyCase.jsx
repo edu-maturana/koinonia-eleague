@@ -55,11 +55,19 @@ export function groupDoubles(stars) {
   });
 }
 
+// Orden cronológico: una copa (GG, Supercopa, Hambre y Sed) va con la liga en cuyo transcurso se jugó, justo después de ella
+// (GG2 de la v16 queda entre v16 y v17, y la v20 después de todas las GG anteriores). Sin liga conocida, al final como antes.
+const chronoOrder = star => {
+  if (star.kind === 'koi') return star.order;
+  const season = star.seasonName && star.seasonName !== star.name ? starLabel(star.seasonName) : null;
+  return season?.kind === 'koi' && season.order < 1000 ? season.order + 0.5 : star.order;
+};
+
 export function buildShowcase(clubs, titleLists) {
   return clubs.map((club, index) => ({
     club,
     stars: (titleLists[index] ?? []).map(title => ({ id: title.id, name: title.name, seasonName: title.seasonName ?? title.name, ...starLabel(title.name) }))
-      .sort((a, b) => a.order - b.order || String(a.name).localeCompare(b.name)),
+      .sort((a, b) => chronoOrder(a) - chronoOrder(b) || String(a.name).localeCompare(b.name)),
   })).filter(row => row.stars.length).map(row => ({ ...row, items: groupDoubles(row.stars) }))
     // Más títulos primero; a igual cantidad, gana el campeón más reciente (mayor edición).
     .sort((a, b) => b.stars.length - a.stars.length || latest(b) - latest(a) || a.club.name.localeCompare(b.club.name));
