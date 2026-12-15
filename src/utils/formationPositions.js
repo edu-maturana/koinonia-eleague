@@ -42,10 +42,10 @@ export const FORMATIONS = [
   { key: '4-4-2-sd', label: '4-4-2 con SD', group: 4, slots: [GK_SLOT, ...BACK4, ...MID4, ['SD', 36, 20], ['DC', 62, 12]] },
   { key: '4-1-2-1-2', label: '4-4-2 rombo', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 50, 54], ['MC', 28, 42], ['MC', 72, 42], ['MO', 50, 28], ...TWO_DC] },
   { key: '4-4-1-1', label: '4-4-1-1 (con SD)', group: 4, slots: [GK_SLOT, ...BACK4, ...MID4, ['SD', 50, 24], ['DC', 50, 12]] },
-  { key: '4-2-2-2', label: '4-2-2-2', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 36, 52], ['MCD', 64, 52], ['MO', 30, 30], ['MO', 70, 30], ...TWO_DC] },
+  { key: '4-2-2-2', label: '4-2-2-2', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 36, 47], ['MCD', 64, 47], ['MO', 30, 28], ['MO', 70, 28], ...TWO_DC] },
   { key: '4-3-1-2', label: '4-3-1-2', group: 4, slots: [GK_SLOT, ...BACK4, ['MC', 26, 46], ['MCD', 50, 50], ['MC', 74, 46], ['MO', 50, 28], ...TWO_DC] },
   // 4-3-3: doble pivote (2 MCD), un MO y los tres de arriba bien adelantados.
-  { key: '4-3-3', label: '4-3-3', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 36, 52], ['MCD', 64, 52], ['MO', 50, 34], ['EXI', 16, 10], ['DC', 50, 7], ['EXD', 84, 10]] },
+  { key: '4-3-3', label: '4-3-3', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 36, 46], ['MCD', 64, 46], ['MO', 50, 27], ['EXI', 16, 9], ['DC', 50, 6], ['EXD', 84, 9]] },
   { key: '4-1-2-3', label: '4-1-2-3', group: 4, slots: [GK_SLOT, ...BACK4, ['MCD', 50, 54], ['MC', 32, 40], ['MC', 68, 40], ...WINGS3] },
   { key: '4-3-2-1', label: '4-3-2-1 (árbol)', group: 4, slots: [GK_SLOT, ...BACK4, ['MC', 28, 46], ['MCD', 50, 52], ['MC', 72, 46], ['SD', 34, 24], ['SD', 66, 24], ['DC', 50, 12]] },
   { key: '4-2-3-1', label: '4-2-3-1', group: 4, slots: [GK_SLOT, ...BACK4, ...line(50, ['MCD', 36], ['MCD', 64]), ['EXI', 18, 30], ['MO', 50, 30], ['EXD', 82, 30], ['DC', 50, 12]] },
@@ -55,11 +55,11 @@ export const FORMATIONS = [
   // 3 atrás
   { key: '3-5-2', label: '3-5-2', group: 3, slots: [GK_SLOT, ...BACK3, ['LI', 9, 46], ['MC', 32, 42], ['MO', 50, 38], ['MC', 68, 42], ['LD', 91, 46], ...TWO_DC] },
   { key: '3-5-2-sd', label: '3-5-2 con SD', group: 3, slots: [GK_SLOT, ...BACK3, ['LI', 9, 46], ['MC', 32, 42], ['MO', 50, 38], ['MC', 68, 42], ['LD', 91, 46], ['SD', 36, 20], ['DC', 62, 12]] },
-  { key: '3-5-1-1', label: '3-5-1-1 (con SD)', group: 3, slots: [GK_SLOT, ...BACK3, ['LI', 9, 46], ['MC', 32, 44], ['MCD', 50, 52], ['MC', 68, 44], ['LD', 91, 46], ['SD', 50, 24], ['DC', 50, 12]] },
+  { key: '3-5-1-1', label: '3-5-1-1 (con SD)', group: 3, slots: [GK_SLOT, ...BACK3, ['LI', 9, 46], ['MC', 32, 42], ['MCD', 50, 49], ['MC', 68, 42], ['LD', 91, 46], ['SD', 50, 24], ['DC', 50, 12]] },
   { key: '3-4-3', label: '3-4-3', group: 3, slots: [GK_SLOT, ...BACK3, ['LI', 12, 46], ['MC', 38, 44], ['MC', 62, 44], ['LD', 88, 46], ...WINGS3] },
   { key: '3-4-2-1', label: '3-4-2-1', group: 3, slots: [GK_SLOT, ...BACK3, ['LI', 12, 46], ['MC', 38, 44], ['MC', 62, 44], ['LD', 88, 46], ['MO', 32, 26], ['MO', 68, 26], ['DC', 50, 12]] },
   { key: '3-4-1-2', label: '3-4-1-2', group: 3, slots: [GK_SLOT, ...BACK3, ['LI', 12, 46], ['MC', 38, 44], ['MC', 62, 44], ['LD', 88, 46], ['MO', 50, 28], ...TWO_DC] },
-  { key: '3-1-4-2', label: '3-1-4-2', group: 3, slots: [GK_SLOT, ...BACK3, ['MCD', 50, 54], ...line(40, ['MDI', 12], ['MC', 36], ['MC', 64], ['MDD', 88]), ...TWO_DC] },
+  { key: '3-1-4-2', label: '3-1-4-2', group: 3, slots: [GK_SLOT, ...BACK3, ['MCD', 50, 50], ...line(36, ['MDI', 12], ['MC', 36], ['MC', 64], ['MDD', 88]), ...TWO_DC] },
   // 5 atrás
   { key: '5-3-2', label: '5-3-2', group: 5, slots: [GK_SLOT, ...BACK5, ...line(42, ['MC', 28], ['MO', 50], ['MC', 72]), ...TWO_DC] },
   { key: '5-4-1', label: '5-4-1', group: 5, slots: [GK_SLOT, ...BACK5, ...line(42, ['MDI', 15], ['MC', 38], ['MC', 62], ['MDD', 85]), ['DC', 50, 12]] },
