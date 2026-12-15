@@ -596,3 +596,4 @@
 .admin-form .profile-save { grid-column: 1 / -1; justify-self: stretch; }
 @media (max-width: 700px) { .admin-form .profile-colors { grid-template-columns: minmax(0, 1fr); } }
 .player-minutes article { flex-wrap: wrap; } .player-minutes article small { flex-basis: 100%; color: #55607a; font: 500 12px/1.2 'Roboto Condensed', sans-serif; }
+.player-face-editor { display: grid; gap: 12px; justify-items: start; } .player-face-editor .screen-face { width: 120px; height: 120px; } .player-face-editor label { display: grid; gap: 4px; font: 600 12px/1 'Oswald', sans-serif; } .player-face-editor input[type=url] { min-width: 280px; padding: 6px; } .player-face-editor form { display: grid; gap: 6px; }

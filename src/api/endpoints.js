@@ -117,6 +117,7 @@ export const endpoints = {
   releaseNationalTeam: (teamId, signal) => apiClient.post(`/national-teams/${teamId}/release`, {}, { actor: 'web', signal }),
   createPlayer: (body, signal) => apiClient.post('/players', body, { actor: 'web', signal }),
   updatePlayer: (playerId, body, signal) => apiClient.patch(`/players/${playerId}`, body, { actor: 'web', signal }),
+  setPlayerFace: (playerId, faceUrl, signal) => apiClient.put(`/players/${playerId}/face`, { faceUrl }, { actor: 'web', signal }),
   deletePlayer: (playerId, signal) => apiClient.delete(`/players/${playerId}`, {}, { actor: 'web', signal }),
   buyPlayer: (playerId, teamId, signal) => apiClient.post(`/players/${playerId}/buy`, { teamId }, { actor: 'web', signal }),
   teamContracts: (teamId, signal) => get(`/teams/${teamId}/contracts`, null, signal),

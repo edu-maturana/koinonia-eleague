@@ -12,6 +12,8 @@ import { useApiMutation } from '../admin/useApiMutation.js';
 import { addToComparison, comparisonCandidate, readComparison, writeComparison } from '../../utils/playerComparison.js';
 import { Button, Icon, Screen } from '../../ui/index.js';
 import { TalkModal } from '../teams/TalkModal.jsx';
+import { Modal } from '../../ui/Modal.jsx';
+import { FormFeedback } from '../admin/FormFeedback.jsx';
 
 /** En la ficha de un agente libre, un presi le abre una encuesta de compra a su valor. */
 function OpenPollFromProfile({ player }) {
@@ -176,8 +178,36 @@ function ValueMoves({ moves }) {
   </section>;
 }
 
+// Cambiar la foto de un jugador sin cara (o con la equivocada): subir una imagen o pegar una URL https. Quitarla vuelve a la
+// automática (la de eFootballDB). La puede cambiar cualquier presi o admin; queda en la auditoría.
+function FaceModal({ player, onClose, onChanged }) {
+  const [url, setUrl] = useState('');
+  const done = () => { onChanged(); onClose(); };
+  const upload = useApiMutation(async (file, signal) => {
+    const asset = await endpoints.uploadImage(file, { entityType: 'player', entityId: player.id }, signal);
+    return endpoints.setPlayerFace(player.id, asset?.data?.secureUrl ?? asset?.secureUrl, signal);
+  }, { onSuccess: done });
+  const save = useApiMutation((faceUrl, signal) => endpoints.setPlayerFace(player.id, faceUrl, signal), { onSuccess: done });
+  const busy = upload.loading || save.loading;
+  return <Modal title={`FOTO DE ${player.name.toUpperCase()}`} onClose={onClose}>
+    <div className="player-face-editor">
+      <div className="screen-face"><PlayerFace src={player.faceUrl} name={player.name}/></div>
+      <label>SUBIR IMAGEN<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} onChange={event => { const file = event.target.files?.[0]; if (file) upload.execute(file); }}/></label>
+      <form onSubmit={event => { event.preventDefault(); if (url.trim()) save.execute(url.trim()); }}>
+        <label>O PEGAR UNA URL (https)<input type="url" placeholder="https://…" value={url} disabled={busy} onChange={event => setUrl(event.target.value)}/></label>
+        <button type="submit" disabled={busy || !url.trim()}>USAR ESTA URL</button>
+      </form>
+      {player.customFace && <button type="button" className="pitch-board-link" disabled={busy} onClick={() => save.execute(null)}>↺ QUITAR Y VOLVER A LA AUTOMÁTICA</button>}
+      {busy && <p>GUARDANDO…</p>}
+      <FormFeedback mutation={upload}/><FormFeedback mutation={save}/>
+    </div>
+  </Modal>;
+}
+
 export function PlayerProfilePage({ playerId, teams = [], onBack, backLabel = '← VOLVER A JUGADORES' }) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, role } = useAuth();
+  const canEditFace = isAdmin || role === 'president';
+  const [editingFace, setEditingFace] = useState(false);
   const profile = useApiQuery(signal => endpoints.player(playerId, signal), [playerId]);
   const player = profile.data;
   const colors = player?.team?.colors ?? {};
@@ -192,10 +222,11 @@ export function PlayerProfilePage({ playerId, teams = [], onBack, backLabel = '�
   return <Screen className="player-screen" kicker={player ? `Jugador · ${player.team?.name ?? 'agente libre'}` : 'Jugador'} title={player?.name ?? 'Jugador'}
     hero={player ? <div className="screen-face"><PlayerFace src={player.faceUrl} name={player.name}/></div> : null}
     intro={player ? `${player.position ?? ''}${player.external?.overall ? ` · media ${player.external.overall}` : ''} · vale ${gp(player.gpValue)}` : null}
-    actions={<div className="screen-actions-stack"><button className="back-button" onClick={onBack}>{backLabel}</button>{player && <Button size="sm" variant="ghost" onClick={() => compare(player)}>⇄ Comparar</Button>}</div>}>
+    actions={<div className="screen-actions-stack"><button className="back-button" onClick={onBack}>{backLabel}</button>{player && <Button size="sm" variant="ghost" onClick={() => compare(player)}>⇄ Comparar</Button>}{player && canEditFace && <Button size="sm" variant="ghost" onClick={() => setEditingFace(true)}>📷 Cambiar foto</Button>}</div>}>
     {player && <LoanBanner loan={player.loan}/>}
     {player && <ProfileActions player={player} onTalk={() => setTalking(true)}/>}
     <DataState query={profile}/>
+    {editingFace && player && <FaceModal player={player} onClose={() => setEditingFace(false)} onChanged={() => profile.retry()}/>}
     {talking && player && myTeamId && <TalkModal player={player} teamId={myTeamId} onClose={() => setTalking(false)}/>}
     {player && <article className="player-profile-card" style={cardStyle}>
       <dl className="player-profile-facts"><div><dt>EQUIPO</dt><dd className="player-team-value"><EntityLink to="team" id={player.team?.id}>{player.team?.imageUrl && <img src={player.team.imageUrl} alt="" onError={event => { event.currentTarget.hidden = true; }}/>} {player.team?.name ?? 'AGENTE LIBRE'}</EntityLink></dd></div><div><dt>POSICIÓN</dt><dd>{player.position ?? '—'}</dd></div><div><dt>MEDIA eFOOTBALL</dt><dd><OverallBadge value={player.external?.overall}/>{hasCoachBoost({ overall: player.external?.overall, overallWithCoach: player.external?.overallWithCoach }) && <span className="ovr-coach-note" title={`Potenciadores de ${player.coachManager?.name ?? 'su DT'}: ${(player.coachManager?.boosters ?? []).map(boosterText).join(', ')}`}> → <b>{player.external.overallWithCoach}</b> CON DT</span>}</dd></div><div><dt>NACIONALIDAD</dt><dd>{player.flag && <i className="player-flag">{player.flag}</i>} {player.nationality ?? player.external?.nationality ?? 'NO INFORMADA'}</dd></div><div><dt>VALOR LIGA</dt><dd>{gp(player.gpValue)}{player.market && player.market.factor !== 1 && <small className="player-value-factor"> · {factorText(player.market.factor)} TM</small>}</dd></div><div><dt>VALOR TRANSFERMARKT</dt><dd>{gp(player.market?.reference ?? player.gpValue)}</dd></div><div><dt title="Lo que cuesta la carta dentro del juego; no es plata de la liga">PRECIO EN eFOOTBALL</dt><dd>{player.external ? efootballPrice(player.external.gpPrice) : '—'}</dd></div><div><dt>GOLES HISTÓRICOS</dt><dd>{player.goals ?? 0}</dd></div></dl>
