@@ -121,11 +121,13 @@ function HeadToHead({ match, resolveTeam }) {
 export function MatchCenterPage({ matchId, teams = [], navigate }) {
   const { canOperateMatches } = useAuth();
   const [revision, setRevision] = useState(0);
-  const detail = useApiQuery(signal => endpoints.match(matchId, signal), [matchId, revision]);
+  // Refrescar (tras un gol, un cambio, etc.) conserva el partido en pantalla: si se vaciaba, se desmontaba la nómina y se perdía
+  // la ventana del minuto del cambio que se acababa de abrir (el cambio en vivo no funcionaba desde la ficha).
+  const detail = useApiQuery(signal => endpoints.match(matchId, signal), [matchId], { silentRefresh: true });
   const match = detail.data;
   const teamIndex = new Map(teams.map(team => [team.id, team]));
   const resolveTeam = team => team ? { ...team, ...(teamIndex.get(team.id) ?? {}) } : team;
-  const bump = () => setRevision(value => value + 1);
+  const bump = () => { detail.retry(); setRevision(value => value + 1); };
   const [suspendedOpen, setSuspendedOpen] = useState(false);
   const suspendedAutoOpened = useRef(null);
   useEffect(() => {
