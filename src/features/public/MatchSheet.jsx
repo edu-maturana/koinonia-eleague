@@ -150,16 +150,12 @@ function SubstitutionTimeline({ match, sheet, onChanged }) {
   </li>)}</ol><FormFeedback mutation={undo}/></div>;
 }
 
-// En vivo sin nadie llevando la nómina: los minutos de este partido no van a contar (ánimo, primas, estadísticas).
-function UntrackedNotice({ match, onChanged }) {
-  const { canEditTeam } = useAuth();
-  const track = useApiMutation(signal => endpoints.trackMatchSheet(match.id, signal), { onSuccess: onChanged });
+// En vivo sin nómina llevada: se activa sola cuando cheeto escucha el partido o al anotar el primer cambio (aquí o por voz).
+// Mientras tanto se avisa que, si nadie anota cambios, los minutos de este partido no cuentan.
+function UntrackedNotice({ match }) {
   if (match.status !== 'live' || match.sheet?.tracked || match.simulated) return null;
-  const mine = [match.homeTeam?.id, match.awayTeam?.id].some(teamId => teamId && canEditTeam(teamId));
   return <div className="match-sheet-warning match-sheet-untracked">
-    <p>⏱️ Nadie está llevando la nómina de este partido: si no se anotan los cambios, sus minutos no cuentan (ánimo, primas por partido ni estadísticas). Anótalos aquí o díctalos a cheeto en la llamada.</p>
-    {mine && <button type="button" disabled={track.loading} onClick={() => track.execute()}>{track.loading ? 'MARCANDO…' : 'YO LLEVO LA NÓMINA (SIN CAMBIOS AÚN)'}</button>}
-    <FormFeedback mutation={track}/>
+    <p>⏱️ Los minutos de este partido cuentan (ánimo, primas y estadísticas) cuando se anotan los cambios: díctenselos a cheeto en la llamada o anótenlos aquí. Se activa solo con el primer cambio.</p>
   </div>;
 }
 
@@ -169,7 +165,7 @@ export function MatchSheetPanel({ match, resolveTeam, onChanged }) {
   const subtitle = match.status === 'pending' ? 'Vale solo para este partido'
     : match.status === 'live' ? `En cancha ahora · hasta ${sheet.maxSubs} cambios` : `Minutos jugados${sheet.length === 120 ? ' (con alargue)' : ''}`;
   return <section className="match-card-panel match-sheet"><h2>NÓMINA <small>{subtitle}</small></h2>
-    <UntrackedNotice match={match} onChanged={onChanged}/>
+    <UntrackedNotice match={match}/>
     {sheet.problems?.length > 0 && <p className="match-sheet-warning">⚠️ {sheet.problems.join(' · ')}</p>}
     <div className="match-lineups">{teams.map(team => <TeamSheet key={team?.id} match={match} team={team} maxSubs={sheet.maxSubs} sheetTeam={sheet.teams?.find(entry => entry.teamId === team?.id)} onChanged={onChanged}/>)}</div>
     {match.status !== 'pending' && <SubstitutionTimeline match={match} sheet={sheet} onChanged={onChanged}/>}
