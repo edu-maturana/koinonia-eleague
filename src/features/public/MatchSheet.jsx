@@ -3,11 +3,11 @@ import { endpoints } from '../../api/endpoints.js';
 import { useAuth } from '../../app/AuthGate.jsx';
 import { EntityLink } from '../../components/EntityLink.jsx';
 import { TeamMark } from '../../components/TeamMark.jsx';
-import { Modal } from '../../ui/Modal.jsx';
 import { defaultFormationPositions, pitchPositionFor } from '../../utils/formationPositions.js';
 import { FormFeedback } from '../admin/FormFeedback.jsx';
 import { useApiMutation } from '../admin/useApiMutation.js';
 import { PitchBoard } from '../teams/PitchBoard.jsx';
+import { SubstitutionPairs, SubstitutionSubmit } from '../../components/SubstitutionsPopover.jsx';
 import { useApiQuery } from './useApiQuery.js';
 
 // Nómina del partido en la ficha. Cada presi arma el once y el dibujo de SU club para este partido (la cancha del club no
@@ -27,36 +27,25 @@ function useCards(teamId) {
   return { loading: squad.loading, cardOf };
 }
 
-function SubstitutionModal({ match, team, pending, names, onClose, onDone }) {
-  const [minute, setMinute] = useState('');
-  const [addedTime, setAddedTime] = useState('0');
-  const save = useApiMutation((body, signal) => endpoints.addSubstitutions(match.id, [body], signal), { onSuccess: () => { onDone(); onClose(); } });
-  // No fue un cambio: el once inicial estaba mal anotado (el que "entra" jugó desde el minuto 0).
-  const fix = useApiMutation(signal => endpoints.swapMatchLineup(match.id, { starterId: pending.outId, benchId: pending.inId }, signal), { onSuccess: () => { onDone(); onClose(); } });
-  const submit = event => {
-    event.preventDefault();
-    save.execute({ teamId: team.id, outId: pending.outId, inId: pending.inId, minute: Number(minute), addedTime: Number(addedTime) || 0 });
-  };
-  return <Modal title="CAMBIO" onClose={onClose}>
-    <form className="match-sub-form" onSubmit={submit}>
-      <p><span className="sub-out">↓ {names.get(pending.outId)}</span> <span className="sub-in">↑ {names.get(pending.inId)}</span></p>
-      <label>MINUTO<input type="number" min="0" max="130" required autoFocus value={minute} onChange={event => setMinute(event.target.value)}/></label>
-      <label>+ DESCUENTO<input type="number" min="0" max="30" value={addedTime} onChange={event => setAddedTime(event.target.value)}/></label>
-      <button type="submit" disabled={save.loading || minute === ''}>{save.loading ? 'ANOTANDO…' : 'ANOTAR CAMBIO'}</button>
-      <FormFeedback mutation={save}/>
-      {pending.canFixLineup && <>
-        <p className="match-sheet-hint">¿No fue un cambio? Si {names.get(pending.inId)} jugó desde el inicio en lugar de {names.get(pending.outId)}, corrige el once:</p>
-        <button type="button" className="ghost" disabled={fix.loading} onClick={() => fix.execute()}>{fix.loading ? 'CORRIGIENDO…' : 'CORREGIR EL ONCE INICIAL'}</button>
-        <FormFeedback mutation={fix}/>
-      </>}
-    </form>
-  </Modal>;
+// En vivo: los cambios tocados en la cancha se juntan aquí y se anotan todos de una con un solo minuto.
+function SubstitutionTray({ match, team, pairs, names, subsLeft, onRemove, onClear, onDone }) {
+  // Un solo cambio con el que sale titular y el que entra del banco desde el inicio: quizás no fue cambio, sino el once mal anotado.
+  const only = pairs.length === 1 ? pairs[0] : null;
+  const fix = useApiMutation(signal => endpoints.swapMatchLineup(match.id, { starterId: only.outId, benchId: only.inId }, signal), { onSuccess: () => { onClear(); onDone(); } });
+  return <div className="subs-tray">
+    <h4>CAMBIOS POR ANOTAR <small>{pairs.length}/{subsLeft}</small><button type="button" className="pitch-board-link" onClick={onClear}>✕ DESCARTAR</button></h4>
+    <SubstitutionPairs pairs={pairs} names={names} onRemove={onRemove}/>
+    <SubstitutionSubmit match={match} teamId={team.id} pairs={pairs} onDone={() => { onClear(); onDone(); }}/>
+    {only?.canFixLineup && <p className="match-sheet-hint">¿No fue un cambio? Si {names.get(only.inId)} jugó desde el inicio en lugar de {names.get(only.outId)}:{' '}
+      <button type="button" className="pitch-board-link" disabled={fix.loading} onClick={() => fix.execute()}>{fix.loading ? 'CORRIGIENDO…' : 'CORREGIR EL ONCE INICIAL'}</button></p>}
+    <FormFeedback mutation={fix}/>
+  </div>;
 }
 
 function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
   const { canEditTeam } = useAuth();
   const { loading, cardOf } = useCards(team?.id);
-  const [pendingSub, setPendingSub] = useState(null);
+  const [pendingSubs, setPendingSubs] = useState([]);
   const status = match.status;
   const editable = Boolean(team?.id && canEditTeam(team.id) && ['pending', 'live'].includes(status) && !match.simulated);
   const reset = useApiMutation(signal => endpoints.resetMatchLineup(match.id, team.id, signal), { onSuccess: onChanged });
@@ -65,6 +54,12 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
   const starters = (live ? sheetTeam.onPitch ?? [] : sheetTeam.starters).map(cardOf);
   const bench = sheetTeam.bench.filter(row => !live || row.state === 'bench').map(cardOf);
   const names = new Map([...sheetTeam.starters, ...sheetTeam.bench].map(row => [row.playerId, row.name]));
+  const subsLeft = sheetTeam.subsLeft ?? Math.max(0, maxSubs - (sheetTeam.subsUsed ?? 0));
+  // Las cartas de los cambios por anotar llevan SALE / ENTRA.
+  const marks = live && pendingSubs.length ? new Map(pendingSubs.flatMap((pair, index) => [
+    [pair.outId, { label: `SALE ${index + 1}`, title: `Sale por ${names.get(pair.inId)}` }],
+    [pair.inId, { label: `ENTRA ${index + 1}`, title: `Entra por ${names.get(pair.outId)}`, kind: 'in' }],
+  ])) : null;
 
   const spotOf = (player, list) => pitchPositionFor(player, defaultFormationPositions(list));
   const fullLineup = (list, rest, signal) => endpoints.prepareMatchLineup(match.id, team.id, {
@@ -78,12 +73,14 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
       const at = spotOf(starters.find(player => player.id === id), starters);
       return moveTo([{ playerId: id, pitchX: at.x, pitchY: at.y, fieldPosition: chosenPosition }], signal);
     },
-    // Antes del partido: el suplente toma el lugar y el puesto del titular. En vivo es un cambio: pide el minuto.
+    // Antes del partido: el suplente toma el lugar y el puesto del titular. En vivo se suma a los cambios por anotar.
     swap: ({ starterId, substituteId }, signal) => {
       if (live) {
         // Corregir el once solo tiene sentido si el que sale era titular y el que entra estaba en el banco desde el inicio.
         const canFixLineup = sheetTeam.starters.some(row => row.playerId === starterId) && sheetTeam.bench.some(row => row.playerId === substituteId);
-        setPendingSub({ outId: starterId, inId: substituteId, canFixLineup });
+        // Se suma a los cambios por anotar (si ya estaba uno de los dos, ese cambio se reemplaza).
+        setPendingSubs(current => [...current.filter(pair => pair.outId !== starterId && pair.inId !== substituteId), { outId: starterId, inId: substituteId, canFixLineup }]
+          .slice(0, Math.max(1, subsLeft)));
         return Promise.resolve(null);
       }
       const out = starters.find(player => player.id === starterId);
@@ -101,7 +98,7 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
   const actions = editable && status === 'pending' && sheetTeam.prepared
     ? <button type="button" className="pitch-board-link" disabled={reset.loading} onClick={() => reset.execute()}>↺ VOLVER A LA DEL CLUB</button> : null;
   const hint = !editable ? '' : live
-    ? 'Cambio: toca al que sale y después al que entra.'
+    ? 'Cambios: toca al que sale y después al que entra; repite con los demás y anótalos todos juntos con un solo minuto.'
     : '';
 
   if (status === 'finished' || status === 'cancelled') return <div className="match-lineup"><div className="match-lineup-watermark" aria-hidden="true"><TeamMark team={team}/></div>
@@ -111,10 +108,11 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
     <h3>{team?.name ?? 'CLUB'}{tag && <small className="match-sheet-tag">{tag}</small>}</h3>
     {suspended.length > 0 && <p className="match-sheet-warning">🟥 {suspended.map(row => row.name).join(', ')} {suspended.length === 1 ? 'está suspendido' : 'están suspendidos'}: al iniciar entra el primero del banco.</p>}
     {loading ? <p className="empty-copy">CARGANDO…</p>
-      : <PitchBoard team={team} starters={starters} substitutes={bench} readOnly={!editable} handlers={handlers} onChanged={onChanged} title={live ? 'EN CANCHA' : 'ONCE DEL PARTIDO'} hintText={hint} actions={actions} className="match-sheet-board"/>}
+      : <PitchBoard team={team} starters={starters} substitutes={bench} readOnly={!editable} handlers={handlers} onChanged={onChanged} title={live ? 'EN CANCHA' : 'ONCE DEL PARTIDO'} hintText={hint} actions={actions} marks={marks} className="match-sheet-board"/>}
+    {live && editable && pendingSubs.length > 0 && <SubstitutionTray match={match} team={team} pairs={pendingSubs} names={names} subsLeft={subsLeft}
+      onRemove={index => setPendingSubs(current => current.filter((_, at) => at !== index))} onClear={() => setPendingSubs([])} onDone={onChanged}/>}
     {live && <GoneList sheetTeam={sheetTeam}/>}
     <FormFeedback mutation={reset}/>
-    {pendingSub && <SubstitutionModal match={match} team={team} pending={pendingSub} names={names} onClose={() => setPendingSub(null)} onDone={onChanged}/>}
   </div>;
 }
 

@@ -8,6 +8,7 @@ import { useAuth } from '../app/AuthGate.jsx';
 import { matchRoundLabel } from '../utils/matchPresentation.js';
 import { MinutePromises } from './MinutePromises.jsx';
 import { PenaltiesModal } from './PenaltiesModal.jsx';
+import { SubstitutionsPopover } from './SubstitutionsPopover.jsx';
 
 const STATUS_LABEL = { pending: 'POR JUGAR', live: 'EN VIVO', finished: 'FINAL', cancelled: 'CANCELADO' };
 const LIVE_POLL_MS = 12000;
@@ -141,7 +142,11 @@ function RedCardList({ match, onClose, onChanged }) {
 }
 
 function ScoreboardControls({ match, onChanged, compact }) {
+  const { canEditTeam } = useAuth();
   const [popover, setPopover] = useState(null);
+  // Cambios: los anota el presi de cada club (o un admin), varios de una.
+  const subTeams = [match.homeTeam?.id, match.awayTeam?.id].filter(id => id && canEditTeam(id));
+  const canSub = Boolean(match.sheet && !match.simulated && subTeams.length);
   // Justo después de iniciar o finalizar se abren solas las promesas de minutos (recordatorio y confirmación).
   const [moment, setMoment] = useState(null);
   // Al finalizar un partido que necesita clasificado (copa, gira, promoción, global de playoffs) se pide quién pasó por penales.
@@ -183,6 +188,7 @@ function ScoreboardControls({ match, onChanged, compact }) {
     {popover === 'away' && <GoalPopover match={match} teamId={match.awayTeam?.id} teamName={match.awayTeam?.name} onClose={() => setPopover(null)} onChanged={onChanged}/>}
     {popover === 'owngoal' && <OwnGoalPopover match={match} onClose={() => setPopover(null)} onChanged={onChanged}/>}
     {popover === 'card' && <RedCardPopover match={match} onClose={() => setPopover(null)} onChanged={onChanged}/>}
+    {popover === 'subs' && <SubstitutionsPopover match={match} teamIds={subTeams} onClose={() => setPopover(null)} onChanged={onChanged}/>}
     {popover === 'goals' && <GoalList match={match} onClose={() => setPopover(null)} onChanged={onChanged}/>}
     {popover === 'redcards' && <RedCardList match={match} onClose={() => setPopover(null)} onChanged={onChanged}/>}
     {!popover && <>
@@ -191,6 +197,7 @@ function ScoreboardControls({ match, onChanged, compact }) {
         <button className="scoreboard-btn scoreboard-btn-goal" onClick={() => setPopover('away')}>GOL VISITA</button>
         <button className="scoreboard-btn scoreboard-btn-owngoal" onClick={() => setPopover('owngoal')}>AUTOGOL</button>
         <button className="scoreboard-btn scoreboard-btn-card" onClick={() => setPopover('card')}>ROJA</button>
+        {canSub && <button className="scoreboard-btn scoreboard-btn-subs" onClick={() => setPopover('subs')}>⇄ CAMBIOS</button>}
       </div>
       <button className="scoreboard-btn scoreboard-btn-finish" disabled={status.loading} onClick={() => runStatus('finish', 'FINALIZAR')}>FINALIZAR</button>
       <div className="scoreboard-secondary-actions">{goalsButton}{redCardsButton}{revertButton}</div>

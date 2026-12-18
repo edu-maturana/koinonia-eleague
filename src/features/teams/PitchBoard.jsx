@@ -119,13 +119,13 @@ const openPlayer = player => { window.location.hash = `/jugadores/${encodeURICom
 // sobre los colores del club y el nombre en una franja inferior.
 function PitchCard({ player, selected, swappable, editing, style, onPointerDown, onPointerMove, onPointerUp, onClick, bench, isNew, highlighted, mark, chosen = false }) {
   const offPosition = player.fieldPosition && player.fieldPosition !== player.naturalPosition;
-  return <button type="button" data-player-id={player.id} className={`pitch-card ${bench ? 'bench' : ''} ${offPosition ? 'off-position' : ''} ${selected ? 'selected' : ''} ${swappable ? 'swappable' : ''} ${editing ? 'editing' : ''} ${isNew ? 'sim-new' : ''} ${highlighted ? 'just-added' : ''} ${mark ? 'has-exit-mark' : ''} ${chosen ? 'chosen-position' : ''}`} style={style} draggable={false} onDragStart={event => event.preventDefault()} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={onClick} aria-pressed={editing ? selected : undefined} aria-label={`${player.name}${editing ? (selected ? ', seleccionado' : '') : ', ver ficha'}`}>
+  return <button type="button" data-player-id={player.id} className={`pitch-card ${bench ? 'bench' : ''} ${offPosition ? 'off-position' : ''} ${selected ? 'selected' : ''} ${swappable ? 'swappable' : ''} ${editing ? 'editing' : ''} ${isNew ? 'sim-new' : ''} ${highlighted ? 'just-added' : ''} ${mark ? (mark.kind === 'in' ? 'has-enter-mark' : 'has-exit-mark') : ''} ${chosen ? 'chosen-position' : ''}`} style={style} draggable={false} onDragStart={event => event.preventDefault()} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={onClick} aria-pressed={editing ? selected : undefined} aria-label={`${player.name}${editing ? (selected ? ', seleccionado' : '') : ', ver ficha'}`}>
     <span className="pitch-card-stats">{hasCoachBoost(player)
       ? <><b className="pitch-card-ovr coach" title={`Media con DT: ${player.overallWithCoach} (base ${player.overall})`}>{player.overallWithCoach}</b><em className="pitch-card-base" title="Media base">{player.overall}</em></>
       : <b>{player.overall ?? '—'}</b>}<small title={[offPosition ? `Juega de ${player.fieldPosition}; su puesto es ${player.naturalPosition}` : '', chosen ? 'Puesto elegido a mano' : ''].filter(Boolean).join(' · ') || undefined}>{player.position ?? '—'}</small></span>
     <span className="pitch-card-photo"><PlayerFace src={player.faceUrl} name={player.name} className="pitch-card-face"/></span>
     <span className="pitch-card-name"><i>{player.jerseyNumber ?? '–'}</i>{shortPlayerName(player)}</span>
-    {mark && <em className="pitch-card-exit" title={mark.title}>SALE</em>}
+    {mark && <em className={`pitch-card-exit ${mark.kind === 'in' ? 'enter' : ''}`} title={mark.title}>{mark.label ?? 'SALE'}</em>}
   </button>;
 }
 

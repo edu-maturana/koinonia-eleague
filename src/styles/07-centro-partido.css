@@ -338,3 +338,56 @@
 .match-sheet-untracked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .match-sheet-untracked p { margin: 0; flex: 1 1 280px; }
 .match-sub-form .match-sheet-hint { font-size: .85rem; opacity: .8; margin: 12px 0 4px; }
+
+/* Cambios de una: en la nómina (papel) y en el marcador (tablero azul). Botones grandes para el dedo. */
+.subs-pairs { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.subs-pairs li { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #d9cfb8; background: #fff; font: 600 14px/1.2 'Oswald', sans-serif; }
+.subs-pairs li b { color: #062764; text-align: center; }
+.subs-pairs li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subs-pairs li button { min-width: 36px; min-height: 32px; border: 2px solid #d9cfb8; color: #a90020; background: transparent; font: 700 14px/1 'Oswald', sans-serif; }
+.subs-submit { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 8px; }
+.subs-minute { display: flex; gap: 6px; }
+.subs-minute label { display: grid; gap: 3px; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: .04em; }
+.subs-minute input { width: 64px; padding: 9px 6px; border: 2px solid #062764; font: 600 18px/1 'Oswald', sans-serif; text-align: center; }
+.subs-minute label + label input { width: 52px; }
+.subs-confirm { min-height: 44px; padding: 10px; border: 0; color: #111; background: #64e329; font: 700 15px/1 'Oswald', sans-serif; letter-spacing: .03em; }
+.subs-confirm:disabled { opacity: .45; }
+.subs-error { grid-column: 1 / -1; margin: 0; color: #a90020; font: 500 13px/1.3 'Roboto Condensed', sans-serif; }
+.subs-hint { margin: 0; color: #ffd42a; font: 500 13px/1.3 'Oswald', sans-serif; }
+
+.subs-tray { position: sticky; bottom: 8px; z-index: 5; display: grid; gap: 8px; margin-top: 8px; padding: 10px; border: 3px solid #062764; background: #fff9e8; box-shadow: 0 4px 0 #062764; }
+.subs-tray h4 { display: flex; align-items: center; gap: 8px; margin: 0; color: #062764; font: 700 15px/1 'Oswald', sans-serif; }
+.subs-tray h4 small { color: #55607a; font-size: 12px; }
+.subs-tray h4 .pitch-board-link { margin-left: auto; }
+.subs-tray .match-sheet-hint { margin: 0; font: 500 13px/1.35 'Roboto Condensed', sans-serif; opacity: .85; }
+.pitch-card-exit.enter { background: #167a45; }
+.pitch-card.has-enter-mark { outline: 3px solid #167a45; outline-offset: -3px; }
+
+.scoreboard-btn-subs { grid-column: 1 / -1; border-top-color: #1c7a3e; background: #07502a; }
+.scoreboard-btn-subs:hover { background: #1c7a3e; }
+.subs-popover { max-height: 75vh; overflow-y: auto; }
+.subs-popover > p small { margin-left: 6px; color: #b9c9ef; font-size: 12px; }
+.subs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 5px; }
+.subs-chip { position: relative; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 28px 8px 7px; border: 2px solid #274b8f; color: #fff; background: #0b3382; text-align: left; font: 500 13px/1.15 'Oswald', sans-serif; }
+.subs-chip small { flex: 0 0 auto; color: #9fb4e6; font-size: 11px; }
+.subs-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subs-chip b { position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; color: #fff; font: 700 12px/1 'Oswald', sans-serif; }
+.subs-chip.picked.out { border-color: #ff5a6e; background: #5c0e1c; }
+.subs-chip.picked.out b { background: #a90020; }
+.subs-chip.picked.in { border-color: #64e329; background: #07502a; }
+.subs-chip.picked.in b { background: #1c7a3e; }
+.subs-chip:disabled { opacity: .4; }
+.subs-popover .subs-pairs li { border-color: #274b8f; color: #fff; background: #041d58; }
+.subs-popover .subs-pairs li b { color: #ffd42a; }
+.subs-popover .subs-pairs .sub-out { color: #ff8f9c; }
+.subs-popover .subs-pairs .sub-in { color: #8fe88f; }
+.subs-popover .subs-minute label { color: #b9c9ef; }
+.subs-popover .subs-minute input { border-color: #274b8f; color: #fff; background: #041d58; }
+.subs-popover .subs-error { color: #ff8f9c; }
+.scoreboard-page .scoreboard-full .subs-chip { min-height: 48px; font-size: 14px; }
+@media (max-width: 520px) {
+  .subs-grid { grid-template-columns: 1fr 1fr; }
+  .subs-submit { grid-template-columns: 1fr; }
+  .subs-minute input { width: 100%; }
+  .subs-minute label { flex: 1 1 0; }
+}
