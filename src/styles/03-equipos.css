@@ -599,10 +599,44 @@
 .player-face-editor { display: grid; gap: 12px; justify-items: start; } .player-face-editor .screen-face { width: 120px; height: 120px; } .player-face-editor label { display: grid; gap: 4px; font: 600 12px/1 'Oswald', sans-serif; } .player-face-editor input[type=url] { min-width: 280px; padding: 6px; } .player-face-editor form { display: grid; gap: 6px; }
 
 /* Minutos del torneo (nómina llevada) */
-.tournament-minutes .minutes-highlights { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
-.tournament-minutes .minutes-highlights li { display: flex; flex-direction: column; gap: 2px; }
-.tournament-minutes .minutes-highlights small { opacity: .7; letter-spacing: .06em; }
-.minutes-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.minutes-table th, .minutes-table td { padding: 4px 6px; text-align: right; }
-.minutes-table th:first-child, .minutes-table td:first-child { text-align: left; }
-.minutes-table td small { opacity: .65; }
+/* Minutos del torneo: clubes (filtro), destacados con cara y ranking compacto con barra de minutos. */
+.tournament-minutes { display: grid; gap: 12px; }
+.tournament-minutes .minutes-lead { margin: 0; color: #4a4636; font: 500 14px/1.35 'Roboto Condensed', sans-serif; }
+.minutes-clubs { display: flex; flex-wrap: wrap; gap: 6px; }
+.minutes-clubs button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px; border: 2px solid #d9cfb8; background: #fff; color: #062764; font: 600 13px/1 'Oswald', sans-serif; cursor: pointer; }
+.minutes-clubs button .team-mark, .minutes-clubs button img { width: 20px; height: 20px; }
+.minutes-clubs button b { padding: 2px 6px; background: #eee6d2; font-size: 12px; }
+.minutes-clubs button.is-active { border-color: #062764; background: #062764; color: #fff9e8; }
+.minutes-clubs button.is-active b { background: #ffd42a; color: #062764; }
+.tournament-minutes .minutes-highlights { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.tournament-minutes .minutes-highlights li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid #d9cfb8; border-left: 5px solid #ffd42a; background: #fff; }
+.minutes-hl-face { width: 48px; height: 48px; flex: none; }
+.tournament-minutes .minutes-highlights li > span { display: grid; gap: 1px; min-width: 0; }
+.tournament-minutes .minutes-highlights small { color: #8a6a06; font: 700 11px/1 'Oswald', sans-serif; letter-spacing: .08em; }
+.tournament-minutes .minutes-highlights b { color: #062764; font: 700 17px/1.15 'Oswald', sans-serif; }
+.tournament-minutes .minutes-highlights em { display: flex; align-items: center; gap: 5px; color: #4a4636; font: 500 13px/1.2 'Roboto Condensed', sans-serif; font-style: normal; }
+.tournament-minutes .minutes-highlights em .team-mark, .tournament-minutes .minutes-highlights em img { width: 16px; height: 16px; }
+.minutes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.minutes-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(110px, 200px) 64px 36px 44px; align-items: center; gap: 10px; padding: 5px 8px; background: #fff; border: 1px solid #e6dcc5; }
+.minutes-list li.minutes-list-head { padding: 0 8px; background: none; border: 0; color: #55607a; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: .06em; }
+.minutes-list-head span:nth-child(n+4) { text-align: center; }
+.minutes-rank { color: #062764; font: 700 15px/1 'Oswald', sans-serif; text-align: center; }
+.minutes-player { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.minutes-face { width: 34px; height: 34px; flex: none; }
+.minutes-player > span { display: grid; min-width: 0; }
+.minutes-player a { overflow: hidden; color: #062764; font: 700 15px/1.15 'Oswald', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.minutes-player small { display: flex; align-items: center; gap: 5px; overflow: hidden; color: #55607a; font: 500 12px/1.2 'Roboto Condensed', sans-serif; white-space: nowrap; }
+.minutes-player small .team-mark, .minutes-player small img { width: 14px; height: 14px; flex: none; }
+.minutes-player small i { padding: 0 4px; background: #eee6d2; color: #062764; font: 700 10px/14px 'Oswald', sans-serif; font-style: normal; }
+.minutes-bar { display: grid; gap: 3px; }
+.minutes-bar strong { color: #062764; font: 700 14px/1 'Oswald', sans-serif; }
+.minutes-bar > span { display: block; height: 6px; background: #eee6d2; }
+.minutes-bar > span > span { display: block; height: 100%; background: #062764; }
+.minutes-pj, .minutes-goals, .minutes-rate { color: #11120e; font: 600 14px/1 'Oswald', sans-serif; text-align: center; }
+.minutes-goals { color: #a90020; }
+.minutes-more { justify-self: center; padding: 6px 16px; border: 2px solid #062764; background: #fff; color: #062764; font: 700 13px/1 'Oswald', sans-serif; cursor: pointer; }
+@media (max-width: 640px) {
+  .minutes-list li { grid-template-columns: 22px minmax(0, 1fr) 84px 34px; gap: 8px; }
+  .minutes-list .minutes-pj, .minutes-list .minutes-rate, .minutes-list-head span:nth-child(4), .minutes-list-head span:nth-child(6) { display: none; }
+  .minutes-clubs button span { display: none; }
+}
