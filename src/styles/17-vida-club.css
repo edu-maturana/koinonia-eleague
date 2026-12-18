@@ -784,3 +784,34 @@
 .hambre-tie-head { font-weight: 700; letter-spacing: .02em; opacity: .85; }
 .trophy-editions i.is-sc { color: #f2b705; }
 .trophy-editions i.is-hysg { color: #f2b705; font-style: normal; }
+
+/* Equipos › Hinchadas: una fila por club (tabla en escritorio, tarjeta en el celular). */
+.fans-ranking { display: grid; gap: 8px; }
+.fans-ranking-lead { margin: 0; color: #4a4636; font: 500 14px/1.4 'Roboto Condensed', sans-serif; }
+.fans-head, .fans-row { display: grid; grid-template-columns: 28px 44px minmax(150px, 1.4fr) minmax(130px, 1.2fr) 110px 150px 90px 120px; align-items: center; gap: 10px; }
+.fans-head { padding: 0 10px; color: #55607a; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: .06em; }
+.fans-list { display: grid; gap: 4px; }
+.fans-row { padding: 8px 10px; border: 2px solid #d9cfb8; background: #fff; color: #11120e; text-decoration: none; transition: border-color 80ms ease, transform 80ms ease; }
+.fans-row:hover { border-color: #062764; }
+.fans-row.is-mine { border-color: #ffd42a; background: #fff9e8; }
+.fans-rank { color: #062764; font: 700 18px/1 'Oswald', sans-serif; text-align: center; }
+.fans-crest { width: 40px; height: 40px; }
+.fans-club { display: grid; min-width: 0; }
+.fans-club b { overflow: hidden; color: #062764; font: 700 15px/1.15 'Oswald', sans-serif; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
+.fans-club i { color: #8a6a06; font: 500 12px/1.2 'Roboto Condensed', sans-serif; }
+.fans-row strong { display: block; color: #062764; font: 700 16px/1.1 'Oswald', sans-serif; }
+.fans-row small { display: block; color: #55607a; font: 600 10px/1.2 'Oswald', sans-serif; letter-spacing: .05em; }
+.fans-bar { display: block; height: 5px; margin-top: 4px; background: #eee6d2; }
+.fans-bar span { display: block; height: 100%; background: #062764; }
+.fans-mood.is-hot strong { color: #c2410c; }
+.fans-mood.is-good strong { color: #1c7a3e; }
+.fans-mood.is-warn strong { color: #a16207; }
+.fans-mood.is-bad strong { color: #a90020; }
+.fans-trend.up strong { color: #1c7a3e; }
+.fans-trend.down strong { color: #a90020; }
+@media (max-width: 900px) {
+  .fans-head { display: none; }
+  .fans-row { grid-template-columns: 26px 40px 1fr 1fr; grid-template-areas: "rank crest club club" "count count mood mood" "stadium stadium season trend"; row-gap: 8px; }
+  .fans-rank { grid-area: rank; } .fans-crest { grid-area: crest; } .fans-club { grid-area: club; }
+  .fans-count { grid-area: count; } .fans-mood { grid-area: mood; } .fans-stadium { grid-area: stadium; } .fans-season { grid-area: season; } .fans-trend { grid-area: trend; }
+}

@@ -8,6 +8,7 @@ import { ActivityPage } from '../public/ActivityPage.jsx';
 import { NewsPage } from '../public/NewsPage.jsx';
 import { RulesPage } from '../public/RulesPage.jsx';
 import { StadiumsPage } from '../teams/StadiumsPage.jsx';
+import { FansRankingPage } from '../teams/FansRankingPage.jsx';
 import { PlayersPage } from '../public/PlayersPage.jsx';
 import { ClubsGrid } from './ClubsGrid.jsx';
 import { PreseasonPanel } from '../public/PreseasonPanel.jsx';
@@ -80,13 +81,14 @@ export function TournamentsScreen({ tab, teams = [], navigate, query = {}, tourn
 }
 
 const CLUB_TABS = [
-  { id: 'clubes', label: 'Clubes', path: '/equipos' }, { id: 'estadios', label: 'Estadios', path: '/equipos/estadios' },
+  { id: 'clubes', label: 'Clubes', path: '/equipos' }, { id: 'hinchadas', label: 'Hinchadas', path: '/equipos/hinchadas' }, { id: 'estadios', label: 'Estadios', path: '/equipos/estadios' },
   { id: 'plantillas', label: 'Plantillas', path: '/equipos/plantillas' }, { id: 'presupuestos', label: 'Presupuestos', path: '/equipos/presupuestos' },
   { id: 'presidentes', label: 'Presidentes', path: '/equipos/presidentes' }, { id: 'directores-tecnicos', label: 'DTs', path: '/equipos/directores-tecnicos' },
   { id: 'emblemas', label: 'Escudos', path: '/equipos/emblemas' }, { id: 'selecciones', label: 'Selecciones', path: '/equipos/selecciones' },
 ];
 const CLUB_INTRO = {
   clubes: 'Los clubes de la liga. El tuyo va primero.',
+  hinchadas: 'Cuánta gente sigue a cada club, cómo anda su ánimo y cuántos van al estadio.',
   estadios: 'Todos los estadios: de quién es cada uno y cuánto cuesta. Si tienes plata, aquí compras el tuyo.',
   plantillas: 'Los jugadores de cada club.',
   presupuestos: 'Cuánta plata tiene cada club.',
@@ -103,6 +105,7 @@ export function ClubsScreen({ tab, teams = [], navigate }) {
   const go = id => navigate(CLUB_TABS.find(item => item.id === id).path);
   return <Screen kicker="Koinonia e-League" title="Equipos" intro={CLUB_INTRO[active]} tabs={CLUB_TABS} active={active} onTab={go}>
     {active === 'clubes' && <ClubsGrid teams={teams}/>}
+    {active === 'hinchadas' && <FansRankingPage teams={teams}/>}
     {active === 'estadios' && <StadiumsPage/>}
     {DIRECTORY[active] && <TeamsDirectoryPage mode={DIRECTORY[active]} teams={teams} onChoose={id => navigate(`/equipos/${encodeURIComponent(id)}`)}/>}
   </Screen>;

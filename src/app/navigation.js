@@ -37,6 +37,7 @@ export const sectionContent = {
   '/equipos/presidentes': ['PRESIDENTES', 'Directorio de responsables de los clubes participantes.'],
   '/equipos/directores-tecnicos': ['DIRECTORES TÉCNICOS', 'Cuerpos técnicos registrados en la liga.'],
   '/equipos/emblemas': ['EMBLEMAS', 'Galería oficial de clubes y selecciones.'],
+  '/equipos/hinchadas': ['HINCHADAS', 'Hinchas, ánimo, asistencia y abonados de cada club.'],
   '/equipos/estadios': ['ESTADIOS', 'Catálogo de estadios de la liga: fotos, aforo, precio y dueño.'],
   '/equipos/selecciones': ['SELECCIONES', 'Equipos nacionales y clubes responsables.'],
   '/equipos/jugadores': ['JUGADORES', 'Buscador y fichas individuales de futbolistas.'],
