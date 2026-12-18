@@ -354,7 +354,9 @@
 .projection-table .projection-team-col button span { overflow: hidden; text-overflow: ellipsis; }
 .projection-table .projection-team-col button:hover span { text-decoration: underline; }
 .projection-table .team-mark { flex: 0 0 20px; width: 20px; height: 20px; }
-.projection-table tr.is-focus td { background-color: #fff3c4; }
+/* La fila del club elegido se marca en amarillo, salvo las celdas de calor: si no, un 95% quedaba blanco sobre beige. */
+.projection-table tr.is-focus td:not(.projection-heat) { background-color: #fff3c4; }
+.projection-table tr.is-focus .projection-heat { background: linear-gradient(rgb(6 49 114 / calc(var(--heat) * .85)), rgb(6 49 114 / calc(var(--heat) * .85))), #fff3c4; }
 .projection-table tr.is-focus .projection-team-col { box-shadow: inset 4px 0 #a90020; background: #fff3c4; }
 .projection-table .projection-range { color: #625d4e; }
 .projection-table .projection-scenario-points { color: #07502a; background: #e3efdc; font-weight: 700; box-shadow: inset 0 0 0 1px #80b494; }
