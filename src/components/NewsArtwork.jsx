@@ -24,6 +24,11 @@ const contextOf = item => {
 const contextLabels = { victory: 'VICTORIA', defeat: 'DERROTA', draw: 'EMPATE', sanction: 'SANCIÓN', transfer: 'FICHAJE', upcoming: 'PRÓXIMO' };
 export function NewsArtwork({ item, teams = [] }) {
   const context = contextOf(item);
+  // Un empate definido por penales no va como empate: la gráfica dice cómo se definió y con qué tanda.
+  const shootout = item.original?.shootout ?? null;
+  const contextLabel = shootout ? 'PENALES' : contextLabels[context];
+  const homeWonShootout = shootout?.winnerId === item.original?.homeTeam?.id;
+  const kicks = shootout?.winnerKicks != null ? (homeWonShootout ? `${shootout.winnerKicks}-${shootout.loserKicks}` : `${shootout.loserKicks}-${shootout.winnerKicks}`) : null;
   const homeScore = Number(item.original?.homeScore);
   const awayScore = Number(item.original?.awayScore);
   const { team: primary, opponent: secondary } = useMemo(
@@ -58,10 +63,10 @@ export function NewsArtwork({ item, teams = [] }) {
   const coverUrl = typeof item.imageUrl === 'string' && /^https?:\/\//i.test(item.imageUrl) ? item.imageUrl : null;
   const hasCover = Boolean(coverUrl);
   const style = { '--news-primary': colors[0], '--news-secondary': colors[1], '--news-accent': colors[2] };
-  return <div className={`news-artwork news-artwork-${context}${hasCover ? ' has-persisted-cover' : ''}`} style={style} aria-label={`Gráfica ${contextLabels[context]} de ${primary?.name ?? 'Koinonia e-League'}`}>
+  return <div className={`news-artwork news-artwork-${context}${hasCover ? ' has-persisted-cover' : ''}`} style={style} aria-label={`Gráfica ${contextLabel} de ${primary?.name ?? 'Koinonia e-League'}`}>
     {coverUrl ? <img src={coverUrl} alt="" className="news-artwork-scene"/> : <RecolorableNewsScene scene={item.image} team={primary} opponent={secondary} alt="" className="news-artwork-scene"/>}
-    {!hasCover && <><span className="news-artwork-grid"/><span className="news-artwork-context">{contextLabels[context]}</span></>}
-    {score ? <div className="news-artwork-scoreline">{homeTeam && <TeamMark team={homeTeam} className="news-artwork-primary"/>}<strong>{score}</strong>{awayTeam && <TeamMark team={awayTeam} className="news-artwork-secondary"/>}</div> : !hasCover && <><TeamMark team={homeTeam ?? {}} className="news-artwork-primary"/>{awayTeam && <TeamMark team={awayTeam} className="news-artwork-secondary"/>}</>}
+    {!hasCover && <><span className="news-artwork-grid"/><span className="news-artwork-context">{contextLabel}</span></>}
+    {score ? <div className="news-artwork-scoreline">{homeTeam && <TeamMark team={homeTeam} className="news-artwork-primary"/>}<strong>{score}{kicks && <em className="news-artwork-pens">PEN. {kicks}</em>}</strong>{awayTeam && <TeamMark team={awayTeam} className="news-artwork-secondary"/>}</div> : !hasCover && <><TeamMark team={homeTeam ?? {}} className="news-artwork-primary"/>{awayTeam && <TeamMark team={awayTeam} className="news-artwork-secondary"/>}</>}
     <small>{primary?.name ?? 'KOINONIA e-LEAGUE'}</small>
   </div>;
 }

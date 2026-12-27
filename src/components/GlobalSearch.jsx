@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { endpoints } from '../api/endpoints.js';
 import { PlayerFace } from './PlayerFace.jsx';
 import { TeamMark } from './TeamMark.jsx';
-import { compareUpcoming, matchRoundLabel } from '../utils/matchPresentation.js';
+import { compareUpcoming, matchRoundLabel, shootoutSuffix } from '../utils/matchPresentation.js';
 
 const MIN_QUERY = 2;
 const gp = value => typeof value === 'number' ? gpLabel(value) : '—';
@@ -178,7 +178,7 @@ export function GlobalSearch({ navigate, teams = [] }) {
             const common = { type: 'button', role: 'option', 'aria-selected': index === active, onMouseEnter: () => setActive(index), onClick: () => choose(result) };
             return <div key={result.key} className="global-search-row">{heading && <h4 className="global-search-heading">{heading}</h4>}
               {result.type === 'team' ? <button {...common} className={`global-search-result global-search-team ${index === active ? 'active' : ''}`}><TeamMark team={teamsById.get(result.team.id) ?? result.team}/><span className="global-search-name"><b>{result.team.name}</b><small>FICHA DEL CLUB</small></span><span className="global-search-go">→</span></button>
-              : result.type === 'match' ? <button {...common} className={`global-search-result global-search-match ${index === active ? 'active' : ''}`}><span className="global-search-fixture"><TeamMark team={teamsById.get(result.match.homeTeam?.id) ?? result.match.homeTeam}/><b>{result.match.homeTeam?.name}</b><strong>{result.match.status === 'pending' ? 'VS' : `${result.match.homeScore ?? 0} - ${result.match.awayScore ?? 0}`}</strong><b>{result.match.awayTeam?.name}</b><TeamMark team={teamsById.get(result.match.awayTeam?.id) ?? result.match.awayTeam}/></span><small className={`global-search-match-state ${result.match.status}`}>{result.match.status === 'live' ? '● EN VIVO' : result.match.status === 'pending' ? 'PRÓXIMO' : 'FINAL'} · {matchRoundLabel(result.match)}{result.match.homeTeam?.stadium ? ` · 🏟️ ${result.match.homeTeam.stadium}` : ''}</small></button>
+              : result.type === 'match' ? <button {...common} className={`global-search-result global-search-match ${index === active ? 'active' : ''}`}><span className="global-search-fixture"><TeamMark team={teamsById.get(result.match.homeTeam?.id) ?? result.match.homeTeam}/><b>{result.match.homeTeam?.name}</b><strong>{result.match.status === 'pending' ? 'VS' : `${result.match.homeScore ?? 0} - ${result.match.awayScore ?? 0}${shootoutSuffix(result.match)}`}</strong><b>{result.match.awayTeam?.name}</b><TeamMark team={teamsById.get(result.match.awayTeam?.id) ?? result.match.awayTeam}/></span><small className={`global-search-match-state ${result.match.status}`}>{result.match.status === 'live' ? '● EN VIVO' : result.match.status === 'pending' ? 'PRÓXIMO' : 'FINAL'} · {matchRoundLabel(result.match)}{result.match.homeTeam?.stadium ? ` · 🏟️ ${result.match.homeTeam.stadium}` : ''}</small></button>
               : <button {...common} className={`global-search-result ${index === active ? 'active' : ''}`}>
                 <PlayerFace src={result.faceUrl} name={result.name}/>
                 <span className="global-search-name"><b>{result.name}</b><small>{result.detail || 'SIN DATOS'}{result.value != null ? ` · ${gp(result.value)}` : ''}</small></span>

@@ -6,7 +6,7 @@ import { DataState } from '../public/DataStates.jsx';
 import { useApiQuery } from '../public/useApiQuery.js';
 
 // El backend manda los últimos 5 del más reciente al más antiguo; se muestran como una racha: el más reciente a la derecha.
-const gameTitle = game => `${game.goalsFor}-${game.goalsAgainst} · ${game.tournament ?? ''}`;
+const gameTitle = game => `${game.goalsFor}-${game.goalsAgainst}${game.penalties ? ` (${game.penalties.for}-${game.penalties.against} pen.)` : ''} · ${game.tournament ?? ''}`;
 
 /** Cara a cara histórico del club contra cada rival que enfrentó, en todos los torneos. */
 export function HeadToHeadTable({ team, teams = [] }) {

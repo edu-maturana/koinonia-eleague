@@ -53,6 +53,18 @@ export function shootoutScore(match, teamId = null) {
   return teamId && match.awayTeam?.id === teamId ? `${match.penaltiesAway}-${match.penaltiesHome}` : `${match.penaltiesHome}-${match.penaltiesAway}`;
 }
 
+/** " (5-3 pen.)" para poner después de un marcador; vacío si no hubo tanda anotada. */
+export const shootoutSuffix = (match, teamId = null) => { const score = shootoutScore(match, teamId); return score ? ` (${score} pen.)` : ''; };
+
+/** Lado que ganó un partido terminado ('home' o 'away'); '' si fue empate de verdad. Los penales cuentan. */
+export function winnerSide(match) {
+  const result = match ? resultForTeam(match, match.homeTeam?.id) : null;
+  return result === 'G' ? 'home' : result === 'P' ? 'away' : '';
+}
+
+/** ¿Terminó igualado y se definió por penales? */
+export const wonOnPenalties = match => match?.status === 'finished' && match.homeScore === match.awayScore && Boolean(match.winnerTeamId);
+
 /** G, E o P de un partido terminado, visto desde un club. Sale del marcador; si quedó igualado y se definió por penales, gana quien pasó. */
 export function resultForTeam(match, teamId) {
   if (match.status !== 'finished') return null;

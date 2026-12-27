@@ -104,14 +104,15 @@ function HeadToHead({ match, resolveTeam }) {
   // Cada partido se muestra con el local de ESE partido a la izquierda.
   const view = game => {
     const leftIsMine = game.home;
-    return { left: leftIsMine ? homeName : awayName, right: leftIsMine ? awayName : homeName,
+    const winner = game.result === 'E' ? null : (game.result === 'G') === leftIsMine ? 'left' : 'right';
+    return { winner, left: leftIsMine ? homeName : awayName, right: leftIsMine ? awayName : homeName,
       leftGoals: leftIsMine ? game.goalsFor : game.goalsAgainst, rightGoals: leftIsMine ? game.goalsAgainst : game.goalsFor,
       pens: game.penalties ? (leftIsMine ? `${game.penalties.for}-${game.penalties.against}` : `${game.penalties.against}-${game.penalties.for}`) : null };
   };
   return <section className="match-card-panel"><h2>CARA A CARA <small>{meetings.length} PARTIDO{meetings.length === 1 ? '' : 'S'}</small></h2>
     {history.loading ? <p className="empty-copy">CARGANDO…</p> : meetings.length ? <>
       <div className="h2h-tally"><span><div className="h2h-team-watermark" aria-hidden="true"><TeamMark team={resolveTeam(match.homeTeam)}/></div><b>{h2h.wins}</b><small>VICTORIAS</small></span><span><div className="h2h-team-watermark h2h-team-watermark-empty" aria-hidden="true"/><b>{h2h.draws}</b><small>EMPATES</small></span><span><div className="h2h-team-watermark" aria-hidden="true"><TeamMark team={resolveTeam(match.awayTeam)}/></div><b>{h2h.losses}</b><small>VICTORIAS</small></span></div>
-      <ul className="h2h-list">{meetings.map(game => { const row = view(game); return <li key={game.matchId}><EntityLink to="match" id={game.matchId}><small>{game.tournament ?? 'TORNEO'}{game.playedAt ? ` · ${formatDate(game.playedAt)}` : ''}{game.matchId === match.id ? ' · ESTE PARTIDO' : ''}</small><span><em className="h2h-home-name">{row.left}</em><strong>{row.leftGoals} - {row.rightGoals}{row.pens ? ` (${row.pens} pen.)` : ''}</strong><em className="h2h-away-name">{row.right}</em></span></EntityLink></li>; })}</ul>
+      <ul className="h2h-list">{meetings.map(game => { const row = view(game); return <li key={game.matchId}><EntityLink to="match" id={game.matchId}><small>{game.tournament ?? 'TORNEO'}{game.playedAt ? ` · ${formatDate(game.playedAt)}` : ''}{game.matchId === match.id ? ' · ESTE PARTIDO' : ''}</small><span><em className={`h2h-home-name${row.winner === 'left' ? ' is-winner' : ''}`}>{row.left}</em><strong>{row.leftGoals} - {row.rightGoals}{row.pens ? ` (${row.pens} pen.)` : ''}</strong><em className={`h2h-away-name${row.winner === 'right' ? ' is-winner' : ''}`}>{row.right}</em></span></EntityLink></li>; })}</ul>
     </> : <p className="empty-copy">NUNCA SE HAN ENFRENTADO.</p>}
   </section>;
 }

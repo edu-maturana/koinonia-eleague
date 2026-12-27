@@ -58,7 +58,8 @@ function CupDayColumn({ day, cup, cups, resolveTeam, navigate }) {
           onKeyDown={event => { if (event.key === 'Enter') navigate(`/partidos/${encodeURIComponent(match.id)}`); }}>
           <small><span>{label}</span>{match.status === 'live' ? <em>EN VIVO</em> : match.status === 'finished' ? <em>FINAL</em> : null}</small>
           {[['home', match.homeTeamId, match.homeName, match.homeScore], ['away', match.awayTeamId, match.awayName, match.awayScore]].map(([side, teamId, name, score]) =>
-            <span key={side} className="calendar-team"><TeamMark team={resolveTeam({ id: teamId, name })}/><b>{name}</b>{match.status !== 'pending' && <strong>{score}</strong>}</span>)}
+            <span key={side} className={`calendar-team${match.status === 'finished' && match.winnerTeamId === teamId ? ' is-winner' : ''}`}><TeamMark team={resolveTeam({ id: teamId, name })}/><b>{name}</b>{match.status !== 'pending' && <strong>{score}</strong>}</span>)}
+          {match.penaltiesHome != null && <small className="fixture-pens">PEN. {match.penaltiesHome}–{match.penaltiesAway}</small>}
         </div>)}</div> : null;
     })}</div>
   </section>;

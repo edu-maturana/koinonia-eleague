@@ -80,7 +80,7 @@ function TierPicker({ fans, canEdit, onChanged }) {
 
 function GateRow({ gate }) {
   return <li className="gate-row">
-    <EntityLink to="match" id={gate.matchId} className="gate-match"><b>{upper(gate.homeName)} {gate.homeScore}-{gate.awayScore} {upper(gate.awayName)}</b><small>{when(gate.createdAt)}</small></EntityLink>
+    <EntityLink to="match" id={gate.matchId} className="gate-match"><b>{upper(gate.homeName)} {gate.homeScore}-{gate.awayScore}{gate.penaltiesHome != null ? ` (${gate.penaltiesHome}-${gate.penaltiesAway} PEN.)` : ''} {upper(gate.awayName)}</b><small>{when(gate.createdAt)}</small></EntityLink>
     <span className="gate-bar" aria-label={`${gate.occupancy}% del aforo`}><span style={{ width: `${gate.occupancy}%` }}/><em>{people(gate.attendance)}</em></span>
     <span className="gate-tags">{gate.closedDoors && <Chip tone="red" icon="lock">PUERTAS CERRADAS</Chip>}{gate.derby && <Chip tone="red" icon="fire">CLÁSICO</Chip>}{gate.neutral && <Chip tone="navy">FINAL · MITAD</Chip>}{gate.occupancy >= 100 && <Chip tone="green" icon="check">LLENO</Chip>}</span>
     <strong>{gp(gate.revenue)}</strong>

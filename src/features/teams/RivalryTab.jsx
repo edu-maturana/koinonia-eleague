@@ -27,7 +27,7 @@ function Record({ h2h }) {
   </div>;
 }
 
-const gameText = game => `${game.goalsFor}-${game.goalsAgainst} · ${upper(game.tournament)}${game.stage !== 'league' ? (String(game.slot ?? '').startsWith('F') ? ' · FINAL' : ' · PLAYOFFS') : ''}`;
+const gameText = game => `${game.goalsFor}-${game.goalsAgainst}${game.penalties ? ` (${game.penalties.for}-${game.penalties.against} PEN.)` : ''} · ${upper(game.tournament)}${game.stage !== 'league' ? (String(game.slot ?? '').startsWith('F') ? ' · FINAL' : ' · PLAYOFFS') : ''}`;
 
 /** Nombre propio de una rivalidad: el vigente, la propuesta pendiente (aceptar o rechazar si es del otro) y proponer uno. */
 function RivalryName({ team, other, naming, canEdit, onChanged }) {

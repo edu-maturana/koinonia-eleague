@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { endpoints } from '../../api/endpoints.js';
 import { FormChips } from '../../components/LiveStandings.jsx';
 import { TeamMark } from '../../components/TeamMark.jsx';
-import { compareRecent, compareUpcoming, competitionTag, matchRoundLabel, resultForTeam, shootoutScore } from '../../utils/matchPresentation.js';
+import { compareRecent, compareUpcoming, competitionTag, matchRoundLabel, resultForTeam, shootoutScore, shootoutSuffix } from '../../utils/matchPresentation.js';
 import { teamBalance } from '../../utils/teamPresentation.js';
 import { Card, Icon, Screen, Tile } from '../../ui/index.js';
 import { gp } from '../public/DataStates.jsx';
@@ -113,7 +113,7 @@ export function CareerHub({ teamId, teams = [], standings = [], navigate }) {
           title={next.status === 'live' ? 'Jugando ahora' : derby ? `Próximo partido · ¡${next?.rivalry?.label ?? 'Clásico'}!` : 'Próximo partido'}
           value={`${sideOf(next, teamId) === 'home' ? 'vs' : 'en casa de'} ${nextRival?.name ?? '—'}`} detail={`${competitionTag(next)} · ${sideOf(next, teamId) === 'home' ? 'de local' : 'de visita'}`}/>
         : last && <Tile tone="navy" href={`#/partidos/${last.id}`} icon={<Icon name="ball" size={18}/>} title="Último partido"
-          value={`${{ G: 'Ganaste', E: 'Empataste', P: 'Perdiste' }[resultForTeam(last, teamId)]} ${scoreFor(last, teamId)}`}
+          value={`${{ G: 'Ganaste', E: 'Empataste', P: 'Perdiste' }[resultForTeam(last, teamId)]} ${scoreFor(last, teamId)}${shootoutSuffix(last, teamId)}`}
           detail={`${sideOf(last, teamId) === 'home' ? 'Contra' : 'En casa de'} ${rivalOf(last, teamId)?.name ?? '—'} (${competitionTag(last)}). No tienes partidos por jugar.`}/>}
       <Tile href={`#/equipos/${teamId}?tab=finanzas&ver=caja`} icon={<Icon name="coin" size={18}/>} title="Caja" value={balance === null ? '—' : gp(balance)} detail="Sueldos, ingresos y gastos."/>
       <Tile tone={market.open ? 'gold' : 'paper'} href="#/transferencias" icon={<Icon name="handshake" size={18}/>} title="Mercado"
