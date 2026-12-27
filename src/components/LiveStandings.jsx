@@ -61,7 +61,7 @@ export function FormChips({ form = [], size = 'sm', linkMatches = false }) {
     {form.map((entry, index) => {
       const latest = index === form.length - 1;
       const className = `form-chip is-${entry.result}${latest ? ' is-latest' : ''}`;
-      const title = `${competitionOf(entry)}: ${RESULT_WORD[entry.result]} ${entry.goalsFor}-${entry.goalsAgainst} ${entry.home ? 'ante' : 'en casa de'} ${entry.opponentName ?? 'su rival'}${latest ? ' (el más reciente)' : ''}`;
+      const title = `${competitionOf(entry)}: ${RESULT_WORD[entry.result]} ${entry.goalsFor}-${entry.goalsAgainst}${entry.shootout ? ` por penales${entry.penalties ? ` (${entry.penalties.for}-${entry.penalties.against})` : ''}` : ''} ${entry.home ? 'ante' : 'en casa de'} ${entry.opponentName ?? 'su rival'}${latest ? ' (el más reciente)' : ''}`;
       return linkMatches
         ? <EntityLink to="match" id={entry.matchId} key={entry.matchId} className={className} title={title}>{entry.result}</EntityLink>
         : <i key={entry.matchId} className={className} title={title}>{entry.result}</i>;

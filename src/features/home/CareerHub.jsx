@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { endpoints } from '../../api/endpoints.js';
 import { FormChips } from '../../components/LiveStandings.jsx';
 import { TeamMark } from '../../components/TeamMark.jsx';
-import { compareRecent, compareUpcoming, competitionTag, matchRoundLabel, resultForTeam } from '../../utils/matchPresentation.js';
+import { compareRecent, compareUpcoming, competitionTag, matchRoundLabel, resultForTeam, shootoutScore } from '../../utils/matchPresentation.js';
 import { teamBalance } from '../../utils/teamPresentation.js';
 import { Card, Icon, Screen, Tile } from '../../ui/index.js';
 import { gp } from '../public/DataStates.jsx';
@@ -133,7 +133,7 @@ export function CareerHub({ teamId, teams = [], standings = [], navigate }) {
             const result = resultForTeam(match, teamId);
             const other = rivalOf(match, teamId);
             return <li key={match.id}><a href={`#/partidos/${match.id}`}><em className={`form-${result}`}>{result}</em><span>{sideOf(match, teamId) === 'home' ? 'vs' : 'en casa de'} {other?.name}<small className="hub-results-tag">{competitionTag(match)}</small></span>
-              <b>{scoreFor(match, teamId)}</b>{(match.derby || (rival && other?.id === rival.id)) && <Icon name="fire" size={14}/>}</a></li>;
+              <b>{scoreFor(match, teamId)}{shootoutScore(match) && <small className="fixture-pens" title="Se definió por penales"> PEN. {shootoutScore(match, teamId)}</small>}</b>{(match.derby || (rival && other?.id === rival.id)) && <Icon name="fire" size={14}/>}</a></li>;
           })}</ul>
         </Card>}
         <BoardPanel team={{ id: teamId }}/>

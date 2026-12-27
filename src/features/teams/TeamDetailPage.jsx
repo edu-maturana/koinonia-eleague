@@ -12,7 +12,7 @@ import { FormChips, LiveMovement, LivePosition, LiveTableStatus, PlayoffLegend, 
 import { PlayerFace } from '../../components/PlayerFace.jsx';
 import { teamBalance, teamCoachName, teamCoachPhoto } from '../../utils/teamPresentation.js';
 import { readPersonProfile } from '../../utils/personProfile.js';
-import { compareUpcoming, competitionTag, matchRoundLabel, resultForTeam } from '../../utils/matchPresentation.js';
+import { compareUpcoming, competitionTag, matchRoundLabel, resultForTeam, shootoutScore } from '../../utils/matchPresentation.js';
 import { CoachForm, PresidentForm, ProfileForm, SquadEditor } from '../admin/TeamAdminPanel.jsx';
 import { ManagerSummary } from './ManagerCard.jsx';
 import { ReputationModal, ReputationSummary } from './Reputation.jsx';
@@ -77,7 +77,7 @@ function ClubMatchRow({ match, resolveTeam, teamId }) {
   const result = resultForTeam(match, teamId);
   return <EntityLink to="match" id={match.id} className={`club-match-row ${{ G: 'won', P: 'lost', E: 'drawn' }[result] ?? ''}`}>
     <small><DerbyBadge match={match}/><SanctionBadge match={match} compact/><SimulatedBadge match={match}/>{match.stage === 'preseason' && <em className="tour-tag">GIRA</em>}{match.tournament?.name ?? 'TORNEO'} · {matchRoundLabel(match, { leagueRound: match.stage === 'preseason' ? 'RONDA' : 'JORNADA' })}{match.homeTeam?.stadium ? <span className="match-venue compact"> · 🏟️ {match.homeTeam.stadium}</span> : null}</small>
-    <div><span><TeamMark team={resolveTeam(match.homeTeam)}/><b>{match.homeTeam?.name ?? 'LOCAL'}</b></span><strong>{finished ? `${match.homeScore ?? 0} - ${match.awayScore ?? 0}` : 'VS'}</strong><span><b>{match.awayTeam?.name ?? 'VISITA'}</b><TeamMark team={resolveTeam(match.awayTeam)}/></span></div>
+    <div><span><TeamMark team={resolveTeam(match.homeTeam)}/><b>{match.homeTeam?.name ?? 'LOCAL'}</b></span><strong>{finished ? `${match.homeScore ?? 0} - ${match.awayScore ?? 0}` : 'VS'}{finished && shootoutScore(match) && <small className="fixture-pens" title="Se definió por penales">PEN. {shootoutScore(match)}</small>}</strong><span><b>{match.awayTeam?.name ?? 'VISITA'}</b><TeamMark team={resolveTeam(match.awayTeam)}/></span></div>
   </EntityLink>;
 }
 

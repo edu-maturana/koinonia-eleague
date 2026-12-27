@@ -47,6 +47,12 @@ export function competitionTag(match) {
 
 const titleCase = text => text.toLowerCase().replace(/(^|[\s·-])(\p{L})/gu, (_, gap, letter) => gap + letter.toUpperCase());
 
+/** "4-3" de la tanda de un partido, con el local primero o desde el lado de `teamId`; null si no hubo penales anotados. */
+export function shootoutScore(match, teamId = null) {
+  if (match.penaltiesHome == null || match.penaltiesAway == null) return null;
+  return teamId && match.awayTeam?.id === teamId ? `${match.penaltiesAway}-${match.penaltiesHome}` : `${match.penaltiesHome}-${match.penaltiesAway}`;
+}
+
 /** G, E o P de un partido terminado, visto desde un club. Sale del marcador; si quedó igualado y se definió por penales, gana quien pasó. */
 export function resultForTeam(match, teamId) {
   if (match.status !== 'finished') return null;

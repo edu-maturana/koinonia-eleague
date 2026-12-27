@@ -169,7 +169,7 @@ function AllTimeTable({ history, club }) {
         <td>{decimal(row.points / Math.max(1, row.played))}</td><td>{percent(row.wins, row.played)}</td>
       </tr>)}</tbody>
     </table></div>
-    <p className="history-note">Victoria 3, empate 1. Incluye la liga en curso. En eliminatorias, el empate que se definió por penales cuenta como empate. Los partidos castigados cuentan con su resultado oficial.</p>
+    <p className="history-note">Victoria 3, empate 1. Incluye la liga en curso. El partido definido por penales cuenta como victoria de quien ganó la tanda. Los partidos castigados cuentan con su resultado oficial.</p>
   </Card>;
 }
 
