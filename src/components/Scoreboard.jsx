@@ -5,7 +5,7 @@ import { useApiQuery } from '../features/public/useApiQuery.js';
 import { goalPlayerName, goalTeamId, groupGoals } from '../utils/goals.js';
 import { TeamMark } from './TeamMark.jsx';
 import { useAuth } from '../app/AuthGate.jsx';
-import { matchRoundLabel, winnerSide, wonOnPenalties } from '../utils/matchPresentation.js';
+import { matchRoundLabel, shootoutSide, winnerSide } from '../utils/matchPresentation.js';
 import { MinutePromises } from './MinutePromises.jsx';
 import { PenaltiesModal } from './PenaltiesModal.jsx';
 import { SubstitutionsPopover } from './SubstitutionsPopover.jsx';
@@ -274,19 +274,19 @@ export function Scoreboard({ matchId, mode: requestedMode = 'view', density = 't
         ? <button type="button" className="scoreboard-extra-time" title="Eliminación directa: la sala va con prórroga y penales" onClick={event => { event.stopPropagation(); onShowSuspended(); }}>⏱️ PRÓRROGA Y PENALES</button>
         : <span className="scoreboard-extra-time" title="Eliminación directa: la sala va con prórroga y penales">⏱️ PRÓRROGA Y PENALES</span>)}
       {onShowSuspended && match.status !== 'pending' && match.suspended?.length > 0 && <button type="button" className="scoreboard-suspended" onClick={event => { event.stopPropagation(); onShowSuspended(); }}>🟥 {match.suspended.length} SUSPENDIDO{match.suspended.length === 1 ? '' : 'S'}</button>}
-      <i className={`scoreboard-tag scoreboard-tag-${match.status}`}>{match.sanctioned && match.status === 'finished' ? 'CASTIGO' : wonOnPenalties(match) ? 'FINAL · PENALES' : STATUS_LABEL[match.status] ?? match.status}</i>
+      <i className={`scoreboard-tag scoreboard-tag-${match.status}`}>{match.sanctioned && match.status === 'finished' ? 'CASTIGO' : shootoutSide(match) ? 'FINAL · PENALES' : STATUS_LABEL[match.status] ?? match.status}</i>
     </header>
     {match.homeTeam?.stadium && <div className="scoreboard-venue" title={`Estadio de ${match.homeTeam.name}`}>🏟️ {match.homeTeam.stadium}</div>}
     <div className="scoreboard-teams">
-      <div className={`scoreboard-team${winnerSide(match) === 'home' ? ' is-winner' : ''}`}><TeamMark team={resolveTeam(match.homeTeam)}/><b>{match.homeTeam?.name}</b><Nickname team={match.homeTeam}/></div>
+      <div className={`scoreboard-team${(shootoutSide(match) || winnerSide(match)) === 'home' ? ' is-winner' : ''}`}><TeamMark team={resolveTeam(match.homeTeam)}/><b>{match.homeTeam?.name}</b><Nickname team={match.homeTeam}/></div>
       <div className="scoreboard-score">
         <span className={`scoreboard-digit${homeFlash ? ' scoreboard-digit-flash' : ''}`}>{match.homeScore ?? '–'}</span>
         <span className="scoreboard-colon">:</span>
         <span className={`scoreboard-digit${awayFlash ? ' scoreboard-digit-flash' : ''}`}>{match.awayScore ?? '–'}</span>
       </div>
-      <div className={`scoreboard-team scoreboard-team-away${winnerSide(match) === 'away' ? ' is-winner' : ''}`}><TeamMark team={resolveTeam(match.awayTeam)}/><b>{match.awayTeam?.name}</b><Nickname team={match.awayTeam}/></div>
+      <div className={`scoreboard-team scoreboard-team-away${(shootoutSide(match) || winnerSide(match)) === 'away' ? ' is-winner' : ''}`}><TeamMark team={resolveTeam(match.awayTeam)}/><b>{match.awayTeam?.name}</b><Nickname team={match.awayTeam}/></div>
     </div>
-    {wonOnPenalties(match) && <p className="scoreboard-pens">{match.penaltiesHome != null && match.penaltiesAway != null ? `PENALES ${match.penaltiesHome}–${match.penaltiesAway}` : 'POR PENALES'} · GANA {String((match.winnerTeamId === match.homeTeam?.id ? match.homeTeam?.name : match.awayTeam?.name) ?? '').toUpperCase()}</p>}
+    {shootoutSide(match) && <p className="scoreboard-pens">{match.penaltiesHome != null ? `PENALES ${match.penaltiesHome}–${match.penaltiesAway}` : 'POR PENALES'} · {match.homeScore === match.awayScore ? 'GANA' : 'PASA'} {String(match[`${shootoutSide(match)}Team`]?.name ?? '').toUpperCase()}</p>}
     {showActa && <ScoreboardActa match={match}/>}
     {mode === 'manage' && <ScoreboardControls match={match} onChanged={() => { detail.retry(); onChanged?.(); }} compact={density === 'tile'}/>}
   </article>;

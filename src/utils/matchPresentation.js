@@ -62,8 +62,15 @@ export function winnerSide(match) {
   return result === 'G' ? 'home' : result === 'P' ? 'away' : '';
 }
 
-/** ¿Terminó igualado y se definió por penales? */
-export const wonOnPenalties = match => match?.status === 'finished' && match.homeScore === match.awayScore && Boolean(match.winnerTeamId);
+/**
+ * Lado que ganó la tanda ('home' o 'away'); '' si no hubo. Manda el marcador de la tanda: en una vuelta puede haber penales
+ * sin que el partido terminara igualado, porque el empatado era el global.
+ */
+export function shootoutSide(match) {
+  if (match?.status !== 'finished') return '';
+  if (match.penaltiesHome != null && match.penaltiesAway != null && match.penaltiesHome !== match.penaltiesAway) return match.penaltiesHome > match.penaltiesAway ? 'home' : 'away';
+  return match.homeScore === match.awayScore ? winnerSide(match) : '';
+}
 
 /** G, E o P de un partido terminado, visto desde un club. Sale del marcador; si quedó igualado y se definió por penales, gana quien pasó. */
 export function resultForTeam(match, teamId) {
