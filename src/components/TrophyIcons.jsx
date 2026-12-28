@@ -24,7 +24,7 @@ export const GG_TROPHY_ICON = <svg viewBox="0 0 24 32" aria-hidden="true">
 </svg>;
 
 // Supercopa: copa plateada con una pelota de paneles dorados arriba, sostenida por dos pares de pétalos curvos, tallo fino y base
-// cónica con dos franjas doradas. Hambre y Sed de Gol: una estrella dorada.
+// cónica con dos franjas doradas.
 export const SUPERCOPA_TROPHY_ICON = <svg viewBox="0 0 24 32" aria-hidden="true">
   <defs>
     <linearGradient id="sc-silver" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#9c9ca8"/><stop offset=".35" stopColor="#f6f6f8"/><stop offset=".65" stopColor="#d6d6dd"/><stop offset="1" stopColor="#8e8e9a"/></linearGradient>
@@ -56,10 +56,5 @@ export const SUPERCOPA_TROPHY_ICON = <svg viewBox="0 0 24 32" aria-hidden="true"
   <rect x="5.2" y="29.2" width="13.6" height="1.6" rx=".6" fill="url(#sc-silver)" stroke="#55556a" strokeWidth=".45"/>
 </svg>;
 
-export const HAMBRE_STAR_ICON = <svg viewBox="0 0 32 32" aria-hidden="true">
-  <defs><linearGradient id="hysg-gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#ffe27a"/><stop offset=".5" stopColor="#f2b705"/><stop offset="1" stopColor="#b87f00"/></linearGradient></defs>
-  <path d="M16 2.5l4.1 8.4 9.2 1.3-6.7 6.5 1.6 9.2L16 23.6l-8.2 4.3 1.6-9.2-6.7-6.5 9.2-1.3z" fill="url(#hysg-gold)" stroke="#7a5400" strokeWidth=".8" strokeLinejoin="round"/>
-</svg>;
-
 /** El trofeo que corresponde a un título según su nombre. */
-export const trophyIconFor = (name = '') => /grande\s+giocatore/i.test(name) ? GG_TROPHY_ICON : /^supercopa/i.test(name) ? SUPERCOPA_TROPHY_ICON : /hambre\s+y\s+sed/i.test(name) ? HAMBRE_STAR_ICON : LEAGUE_TROPHY_ICON;
+export const trophyIconFor = (name = '') => /grande\s+giocatore/i.test(name) ? GG_TROPHY_ICON : /^supercopa/i.test(name) ? SUPERCOPA_TROPHY_ICON : LEAGUE_TROPHY_ICON;

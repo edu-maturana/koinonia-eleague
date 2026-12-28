@@ -13,7 +13,7 @@ import { PlayersPage } from '../public/PlayersPage.jsx';
 import { ClubsGrid } from './ClubsGrid.jsx';
 import { PreseasonPanel } from '../public/PreseasonPanel.jsx';
 import { CupPanel, CupPauseNotice } from '../public/CupPanel.jsx';
-import { HambrePanel, SupercopaPanel } from '../public/CompetitionsPanels.jsx';
+import { SupercopaPanel } from '../public/CompetitionsPanels.jsx';
 import { LeagueHistoryPanel } from '../public/LeagueHistoryPanel.jsx';
 import { useAuth } from '../../app/AuthGate.jsx';
 
@@ -39,7 +39,7 @@ export function MatchesScreen({ tab, teams = [], navigate, matchesMode = 'all' }
 }
 
 const TOURNAMENT_TABS = [
-  { id: 'tabla', label: 'Tabla' }, { id: 'goleadores', label: 'Goleadores' }, { id: 'playoffs', label: 'Playoffs' }, { id: 'premios', label: 'Premios' }, { id: 'copa', label: 'Copa GG' }, { id: 'supercopa', label: 'Supercopa' }, { id: 'hambre', label: 'Hambre y Sed' }, { id: 'giras', label: 'Giras' }, { id: 'historia', label: 'Historia' },
+  { id: 'tabla', label: 'Tabla' }, { id: 'goleadores', label: 'Goleadores' }, { id: 'playoffs', label: 'Playoffs' }, { id: 'premios', label: 'Premios' }, { id: 'copa', label: 'Copa GG' }, { id: 'supercopa', label: 'Supercopa' }, { id: 'giras', label: 'Giras' }, { id: 'historia', label: 'Historia' },
   { id: 'calculadora', label: 'Calculadora' }, { id: 'rankings', label: 'Rankings' },
 ];
 const TOURNAMENT_INTRO = {
@@ -49,7 +49,6 @@ const TOURNAMENT_INTRO = {
   premios: 'Balón de Oro, Bota, Guante, Golden Boy, DT y portadas. Aquí votan los presis.',
   copa: 'La Copa Grande Giocatore: abre cada torneo (día 1), 8 clubes del torneo anterior (sin el campeón de la Copa Liga) a partido único.',
   supercopa: 'El duelo de campeones: Copa Liga contra Copa Grande Giocatore, a partido único al final del torneo.',
-  hambre: 'Inscripción libre el mismo día: dos ediciones, una Superfinal y una estrella.',
   giras: 'Torneos de pretemporada entre clubes: se arman, se juegan y se cierran aparte de la liga.',
   historia: 'Toda la liga desde la Liga de Transición: campeones, tabla histórica, récords, jugadores y todos contra todos.',
   calculadora: 'Qué necesita cada club para clasificar.',
@@ -73,7 +72,6 @@ export function TournamentsScreen({ tab, teams = [], navigate, query = {}, tourn
     {active === 'giras' && <PreseasonPanel teams={teams} myTeamId={myTeamId}/>}
     {active === 'copa' && <CupPanel teams={teams}/>}
     {active === 'supercopa' && <SupercopaPanel teams={teams}/>}
-    {active === 'hambre' && <HambrePanel teams={teams}/>}
     {active === 'historia' && <LeagueHistoryPanel teams={teams}/>}
     {active === 'calculadora' && <CalculatorPage tournament={tournament} teams={teams} initialTeamId={query.equipo ?? null}/>}
     {active === 'rankings' && <RankingsPage teams={teams} navigate={navigate}/>}

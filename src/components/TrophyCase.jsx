@@ -3,17 +3,15 @@ import { endpoints } from '../api/endpoints.js';
 import { useApiQuery } from '../features/public/useApiQuery.js';
 import { EntityLink } from './EntityLink.jsx';
 import { TeamMark } from './TeamMark.jsx';
-import { GG_TROPHY_ICON, HAMBRE_STAR_ICON, LEAGUE_TROPHY_ICON, SUPERCOPA_TROPHY_ICON } from './TrophyIcons.jsx';
+import { GG_TROPHY_ICON, LEAGUE_TROPHY_ICON, SUPERCOPA_TROPHY_ICON } from './TrophyIcons.jsx';
 
 // "Koinonia E-League v6" -> "v6"; "Liga de Transición" -> "LT"; "Copa Grande Giocatore 2" -> "GG2" (va con el trofeo plateado de la copa);
-// "Supercopa 1" -> "SC1"; "Hambre y Sed de Gol 1" -> "HS1" (la estrella); otro torneo -> iniciales. `kind` dice en qué trofeo se cuenta.
+// "Supercopa 1" -> "SC1"; otro torneo -> iniciales. `kind` dice en qué trofeo se cuenta.
 export function starLabel(name = '') {
   const cup = /grande\s+giocatore\s*(\d+)/i.exec(name);
   if (cup) return { text: `GG${cup[1]}`, order: 2000 + Number(cup[1]), cup: true, kind: 'gg' };
   const supercopa = /^supercopa\s*(\d+)/i.exec(name);
   if (supercopa) return { text: `SC${supercopa[1]}`, order: 3000 + Number(supercopa[1]), kind: 'sc' };
-  const hambre = /hambre\s+y\s+sed(?:\s+de\s+gol)?\s*(\d+)/i.exec(name);
-  if (hambre) return { text: `HS${hambre[1]}`, order: 4000 + Number(hambre[1]), kind: 'hysg' };
   const edition = /\bv\s*(\d+)\s*$/i.exec(name);
   if (edition) return { text: `v${edition[1]}`, order: Number(edition[1]), kind: 'koi' };
   if (/transici[oó]n/i.test(name)) return { text: 'LT', order: 0, kind: 'koi' };
@@ -80,7 +78,6 @@ const TROPHIES = {
   koi: { label: 'Koinonia E-League', icon: LEAGUE_TROPHY_ICON, count: n => `${n} liga${n === 1 ? '' : 's'}` },
   gg: { label: 'Copa Grande Giocatore', icon: GG_TROPHY_ICON, count: n => `${n} Copa${n === 1 ? '' : 's'} GG` },
   sc: { label: 'Supercopa', icon: SUPERCOPA_TROPHY_ICON, count: n => `${n} Supercopa${n === 1 ? '' : 's'}` },
-  hysg: { label: 'Hambre y Sed de Gol', icon: HAMBRE_STAR_ICON, count: n => `${n} estrella${n === 1 ? '' : 's'} de Hambre y Sed` },
 };
 
 /** Trofeo grande de una competición con cuántas veces la ganó el club; el detalle de cada título va en el title. */
