@@ -55,10 +55,9 @@ export function groupDoubles(stars) {
   });
 }
 
-// Orden cronológico por temporada: la liga y, después, la Copa GG que se jugó dentro de ella (GG2 de la v16 queda entre v16 y
-// v17). La Supercopa es la del arranque de su temporada (SC1 se juega en la v21, antes de que la v21 tenga campeón): va antes
-// de esa liga y después de la copa anterior. Sin liga conocida, al final como antes.
-const SEASON_OFFSET = { gg: 0.5, sc: -0.25 };
+// Orden cronológico por temporada: la liga, después la Copa GG que se jugó dentro de ella (GG2 de la v16 queda entre v16 y
+// v17) y después la Supercopa, que la juega el campeón de esa copa (SC3 va justo tras GG9). Sin liga conocida, al final como antes.
+const SEASON_OFFSET = { gg: 0.5, sc: 0.6 };
 const chronoOrder = star => {
   if (star.kind === 'koi') return star.order;
   const season = star.seasonName && star.seasonName !== star.name ? starLabel(star.seasonName) : null;
