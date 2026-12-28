@@ -55,12 +55,14 @@ export function groupDoubles(stars) {
   });
 }
 
-// Orden cronológico: una copa (GG, Supercopa, Hambre y Sed) va con la liga en cuyo transcurso se jugó, justo después de ella
-// (GG2 de la v16 queda entre v16 y v17, y la v20 después de todas las GG anteriores). Sin liga conocida, al final como antes.
+// Orden cronológico por temporada: la liga y, después, la Copa GG que se jugó dentro de ella (GG2 de la v16 queda entre v16 y
+// v17). La Supercopa es la del arranque de su temporada (SC1 se juega en la v21, antes de que la v21 tenga campeón): va antes
+// de esa liga y después de la copa anterior. Sin liga conocida, al final como antes.
+const SEASON_OFFSET = { gg: 0.5, sc: -0.25 };
 const chronoOrder = star => {
   if (star.kind === 'koi') return star.order;
   const season = star.seasonName && star.seasonName !== star.name ? starLabel(star.seasonName) : null;
-  return season?.kind === 'koi' && season.order < 1000 ? season.order + 0.5 : star.order;
+  return season?.kind === 'koi' && season.order < 1000 ? season.order + (SEASON_OFFSET[star.kind] ?? 0.5) : star.order;
 };
 
 export function buildShowcase(clubs, titleLists) {
@@ -97,8 +99,8 @@ function Editions({ items }) {
     : <i key={item.star.id} className={item.star.kind === 'koi' ? '' : `is-cup is-${item.star.kind}`} title={item.star.name}>{item.star.text}</i>)}</span>;
 }
 
-// Vitrina del inicio: cada campeón con un trofeo grande por competición y cuántas veces la ganó (liga ×7, Copa GG ×4); debajo del
-// nombre, las ediciones (LT, v6…, GG1…) con el doblete en dorado. Escala a cualquier cantidad de títulos sin achicar nada.
+// Vitrina del inicio: cada campeón con un trofeo grande por competición y cuántas veces la ganó (liga ×7, Copa GG ×4); debajo, a todo
+// el ancho, las ediciones en orden (LT, v6…, GG1…) con el doblete en dorado. Escala a cualquier cantidad de títulos sin achicar nada.
 export function TrophyCase({ teams = [] }) {
   const clubs = teams.filter(team => team.kind === 'club' || team.kind == null);
   const key = clubs.map(team => team.id).join(',');
@@ -123,10 +125,11 @@ export function TrophyCase({ teams = [] }) {
           {CUP_ICON}
           <small>{tourShortName(cup.name)}</small></span>)}</span>
     </li>) : shown.map(({ club, stars, items }) => <li key={club.id}>
-      <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><span className="trophy-club"><b>{club.name}</b><Editions items={items}/></span></EntityLink>
+      <EntityLink to="team" id={club.id} className="trophy-team"><TeamMark team={club}/><b>{club.name}</b></EntityLink>
       <span className="trophy-counts" aria-label={`${stars.length} título${stars.length === 1 ? '' : 's'}`}>
         {Object.keys(TROPHIES).map(kind => <TrophyCount key={kind} kind={kind} stars={stars.filter(star => star.kind === kind)}/>)}
       </span>
+      <Editions items={items}/>
     </li>)}</ul>
   </section>;
 }

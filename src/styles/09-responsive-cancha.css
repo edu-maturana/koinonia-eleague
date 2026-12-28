@@ -524,22 +524,22 @@
 .trophy-stars.is-tours { flex: 0 1 auto; flex-wrap: wrap; row-gap: 4px; }
 
 /* Campeonatos: escudo, nombre con sus ediciones debajo y, a la derecha, un trofeo grande por competición con la cantidad. */
-.trophy-list.is-titles li { gap: 10px; padding: 8px 4px; }
+.trophy-list.is-titles li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 9px 4px; }
 .trophy-list.is-titles .trophy-team { align-items: center; gap: 10px; }
 .trophy-list.is-titles .trophy-team .team-mark { width: 32px; height: 32px; flex-basis: 32px; }
-.trophy-list.is-titles .trophy-club, .trophy-list.is-titles .trophy-editions { overflow: visible; white-space: normal; }
-.trophy-club { display: grid; gap: 4px; min-width: 0; }
-.trophy-club b { overflow: hidden; font: 600 16px/1.1 'Roboto Condensed', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
-.trophy-editions { display: flex; flex-wrap: wrap; gap: 3px; }
-.trophy-editions i { padding: 2px 4px 1px; border: 1px solid #c9bd9f; border-radius: 3px; color: #062764; background: #f6efdc; font: 600 10.5px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .2px; }
-.trophy-editions i.is-cup { color: #3d3d4e; background: #eceaf0; border-color: #bdbac8; }
-.trophy-editions i.is-double { color: #5a3d00; background: linear-gradient(#fff4cc, #ffe39a); border-color: #b18b16; }
+.trophy-list.is-titles .trophy-team b { overflow: hidden; font: 600 16px/1.1 'Roboto Condensed', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.trophy-editions { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 4px; padding-left: 42px; }
+/* Cada competición con su fondo lleno para que el texto se lea sobre el beige: liga clara, copa plateada oscura, Supercopa azul y dorado. */
+.trophy-editions i { padding: 3px 5px 2px; border: 1px solid #8d8267; border-radius: 3px; color: #062764; background: #fffaf0; font: 600 11.5px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .3px; }
+.trophy-editions i.is-cup { color: #fff; background: #4b4b60; border-color: #2f2f40; }
+.trophy-editions i.is-double { color: #3d2900; background: linear-gradient(#ffe89a, #ffd24a); border-color: #8a6500; }
 .trophy-counts { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 10px; }
 .trophy-count { display: inline-flex; align-items: center; gap: 2px; }
-.trophy-count svg { display: block; flex: 0 0 auto; width: 28px; height: 28px; overflow: visible; filter: drop-shadow(0 1px 0 #0002); }
+/* Las copas plateadas se perdían en el beige: contorno oscuro y sombra. */
+.trophy-count svg { display: block; flex: 0 0 auto; width: 28px; height: 28px; overflow: visible; filter: drop-shadow(0 0 1px #20203acc) drop-shadow(0 1px 1px #0005); }
 .trophy-count--gg svg { width: 18px; height: 25px; }
 .trophy-count b { color: #062764; font: 400 18px/1 'Anton', sans-serif; letter-spacing: .3px; }
-.trophy-team:hover .trophy-club b { color: #a90020; }
+.trophy-list.is-titles .trophy-team:hover b { color: #a90020; }
 @media (max-width: 380px) {
   .trophy-counts { gap: 6px; }
   .trophy-count svg { width: 25px; height: 25px; }

@@ -788,8 +788,8 @@
 .hambre-club { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: .9rem; }
 .hambre-tie { display: grid; gap: 6px; margin-bottom: 10px; }
 .hambre-tie-head { font-weight: 700; letter-spacing: .02em; opacity: .85; }
-.trophy-editions i.is-sc { color: #f2b705; }
-.trophy-editions i.is-hysg { color: #f2b705; font-style: normal; }
+.trophy-editions i.is-sc { color: #ffd75a; background: #062764; border-color: #031540; }
+.trophy-editions i.is-hysg { color: #ffd75a; background: #7a0f22; border-color: #4d0713; }
 
 /* Equipos › Hinchadas: una fila por club (tabla en escritorio, tarjeta en el celular). */
 .fans-ranking { display: grid; gap: 8px; }
