@@ -1,6 +1,6 @@
 import { endpoints } from '../../api/endpoints.js';
 import { Card, Chip, Notice } from '../../ui/index.js';
-import { DataState, gp } from './DataStates.jsx';
+import { DataState } from './DataStates.jsx';
 import { PreseasonBracket } from './PreseasonPanel.jsx';
 import { useApiQuery } from './useApiQuery.js';
 import { TournamentScorers } from './TournamentScorers.jsx';
