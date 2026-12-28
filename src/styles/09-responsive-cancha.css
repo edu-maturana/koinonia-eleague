@@ -535,8 +535,7 @@
 .trophy-editions i.is-double { color: #3d2900; background: linear-gradient(#ffe89a, #ffd24a); border-color: #8a6500; }
 .trophy-counts { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 10px; }
 .trophy-count { display: inline-flex; align-items: center; gap: 2px; }
-/* Las copas plateadas se perdían en el beige: contorno oscuro y sombra. */
-.trophy-count svg { display: block; flex: 0 0 auto; width: 28px; height: 28px; overflow: visible; filter: drop-shadow(0 0 1px #20203acc) drop-shadow(0 1px 1px #0005); }
+.trophy-count svg { display: block; flex: 0 0 auto; width: 28px; height: 28px; overflow: visible; filter: drop-shadow(0 1px 0 #0002); }
 .trophy-count--gg svg { width: 18px; height: 25px; }
 .trophy-count b { color: #062764; font: 400 18px/1 'Anton', sans-serif; letter-spacing: .3px; }
 .trophy-list.is-titles .trophy-team:hover b { color: #a90020; }
