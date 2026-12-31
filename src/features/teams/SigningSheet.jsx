@@ -148,6 +148,7 @@ export function SigningSheet({ team, contract, args = [], maxRounds = 3, marketO
     {finalRefusal && <p className="poll-hint">Se negó tras escuchar tus propuestas: con este contrato no hay vuelta atrás. Puedes traspasarlo desde ya a otro club, o dejar que salga libre cuando venza.</p>}
     {info?.suitors > 0 && !info?.refuses && <p className="poll-hint">Otros clubes lo andan cortejando ({info.suitors}): pide más por quedarse.</p>}
     {info?.refuses && !finalRefusal && <p className="poll-hint">{refusalHint(info, contract)}</p>}
+    {info?.leave?.persuadable && !closed && <p className="poll-hint">Se quiere ir: {info.leave.text}. Todavía lo puedes convencer: elige el argumento que le llega según su personalidad y prepárate para pagar bastante más. Si no lo convences en {maxRounds} propuestas, se va.</p>}
     {info?.grudging && !info?.refuses && <p className="poll-hint">Está muy molesto, pero afuera no lo espera nadie: renueva a regañadientes, pidiendo bastante más.</p>}
 
     {locked && <p className="poll-hint">🔒 Sin mercado abierto: la renovación se negocia en el próximo periodo de mercado.</p>}
