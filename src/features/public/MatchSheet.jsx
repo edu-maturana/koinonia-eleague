@@ -7,7 +7,7 @@ import { defaultFormationPositions, pitchPositionFor } from '../../utils/formati
 import { FormFeedback } from '../admin/FormFeedback.jsx';
 import { useApiMutation } from '../admin/useApiMutation.js';
 import { PitchBoard } from '../teams/PitchBoard.jsx';
-import { SubstitutionPairs, SubstitutionSubmit } from '../../components/SubstitutionsPopover.jsx';
+import { SubstitutionPairs, SubstitutionSubmit, subsLeftOf, ExtraTimeSubHint } from '../../components/SubstitutionsPopover.jsx';
 import { useApiQuery } from './useApiQuery.js';
 
 // Nómina del partido en la ficha. Cada presi arma el once y el dibujo de SU club para este partido (la cancha del club no
@@ -28,13 +28,14 @@ function useCards(teamId) {
 }
 
 // En vivo: los cambios tocados en la cancha se juntan aquí y se anotan todos de una con un solo minuto.
-function SubstitutionTray({ match, team, pairs, names, subsLeft, onRemove, onClear, onDone }) {
+function SubstitutionTray({ match, team, pairs, names, subsLeft, subsMax, onRemove, onClear, onDone }) {
   // Un solo cambio con el que sale titular y el que entra del banco desde el inicio: quizás no fue cambio, sino el once mal anotado.
   const only = pairs.length === 1 ? pairs[0] : null;
   const fix = useApiMutation(signal => endpoints.swapMatchLineup(match.id, { starterId: only.outId, benchId: only.inId }, signal), { onSuccess: () => { onClear(); onDone(); } });
   return <div className="subs-tray">
-    <h4>CAMBIOS POR ANOTAR <small>{pairs.length}/{subsLeft}</small><button type="button" className="pitch-board-link" onClick={onClear}>✕ DESCARTAR</button></h4>
+    <h4>CAMBIOS POR ANOTAR <small>{pairs.length}/{subsMax}</small><button type="button" className="pitch-board-link" onClick={onClear}>✕ DESCARTAR</button></h4>
     <SubstitutionPairs pairs={pairs} names={names} onRemove={onRemove}/>
+    <ExtraTimeSubHint left={subsLeft} max={subsMax} count={pairs.length}/>
     <SubstitutionSubmit match={match} teamId={team.id} pairs={pairs} onDone={() => { onClear(); onDone(); }}/>
     {only?.canFixLineup && <p className="match-sheet-hint">¿No fue un cambio? Si {names.get(only.inId)} jugó desde el inicio en lugar de {names.get(only.outId)}:{' '}
       <button type="button" className="pitch-board-link" disabled={fix.loading} onClick={() => fix.execute()}>{fix.loading ? 'CORRIGIENDO…' : 'CORREGIR EL ONCE INICIAL'}</button></p>}
@@ -54,7 +55,7 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
   const starters = (live ? sheetTeam.onPitch ?? [] : sheetTeam.starters).map(cardOf);
   const bench = sheetTeam.bench.filter(row => !live || row.state === 'bench').map(cardOf);
   const names = new Map([...sheetTeam.starters, ...sheetTeam.bench].map(row => [row.playerId, row.name]));
-  const subsLeft = sheetTeam.subsLeft ?? Math.max(0, maxSubs - (sheetTeam.subsUsed ?? 0));
+  const { left: subsLeft, max: subsMax } = subsLeftOf(sheetTeam, maxSubs);
   // Las cartas de los cambios por anotar llevan SALE / ENTRA.
   const marks = live && pendingSubs.length ? new Map(pendingSubs.flatMap((pair, index) => [
     [pair.outId, { label: `SALE ${index + 1}`, title: `Sale por ${names.get(pair.inId)}` }],
@@ -80,7 +81,7 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
         const canFixLineup = sheetTeam.starters.some(row => row.playerId === starterId) && sheetTeam.bench.some(row => row.playerId === substituteId);
         // Se suma a los cambios por anotar (si ya estaba uno de los dos, ese cambio se reemplaza).
         setPendingSubs(current => [...current.filter(pair => pair.outId !== starterId && pair.inId !== substituteId), { outId: starterId, inId: substituteId, canFixLineup }]
-          .slice(0, Math.max(1, subsLeft)));
+          .slice(0, Math.max(1, subsMax)));
         return Promise.resolve(null);
       }
       const out = starters.find(player => player.id === starterId);
@@ -94,7 +95,7 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
 
   const suspended = sheetTeam.starters.filter(row => row.suspended);
   // Solo se marca lo que no es obvio: un once armado para este partido, o los cambios usados en vivo.
-  const tag = status === 'pending' ? (sheetTeam.prepared ? 'PREPARADA' : null) : live ? `CAMBIOS ${sheetTeam.subsUsed ?? 0}/${maxSubs}` : null;
+  const tag = status === 'pending' ? (sheetTeam.prepared ? 'PREPARADA' : null) : live ? `CAMBIOS ${sheetTeam.subsUsed ?? 0}/${Math.max(maxSubs, sheetTeam.subsUsed ?? 0)}` : null;
   const actions = editable && status === 'pending' && sheetTeam.prepared
     ? <button type="button" className="pitch-board-link" disabled={reset.loading} onClick={() => reset.execute()}>↺ VOLVER A LA DEL CLUB</button> : null;
   const hint = !editable ? '' : live
@@ -109,7 +110,7 @@ function TeamSheet({ match, team, sheetTeam, maxSubs, onChanged }) {
     {suspended.length > 0 && <p className="match-sheet-warning">🟥 {suspended.map(row => row.name).join(', ')} {suspended.length === 1 ? 'está suspendido' : 'están suspendidos'}: al iniciar entra el primero del banco.</p>}
     {loading ? <p className="empty-copy">CARGANDO…</p>
       : <PitchBoard team={team} starters={starters} substitutes={bench} readOnly={!editable} handlers={handlers} onChanged={onChanged} title={live ? 'EN CANCHA' : 'ONCE DEL PARTIDO'} hintText={hint} actions={actions} marks={marks} className="match-sheet-board"/>}
-    {live && editable && pendingSubs.length > 0 && <SubstitutionTray match={match} team={team} pairs={pendingSubs} names={names} subsLeft={subsLeft}
+    {live && editable && pendingSubs.length > 0 && <SubstitutionTray match={match} team={team} pairs={pendingSubs} names={names} subsLeft={subsLeft} subsMax={subsMax}
       onRemove={index => setPendingSubs(current => current.filter((_, at) => at !== index))} onClear={() => setPendingSubs([])} onDone={onChanged}/>}
     {live && <GoneList sheetTeam={sheetTeam}/>}
     <FormFeedback mutation={reset}/>
@@ -161,7 +162,7 @@ export function MatchSheetPanel({ match, resolveTeam, onChanged }) {
   const sheet = match.sheet;
   const teams = [resolveTeam(match.homeTeam), resolveTeam(match.awayTeam)];
   const subtitle = match.status === 'pending' ? 'Vale solo para este partido'
-    : match.status === 'live' ? `En cancha ahora · hasta ${sheet.maxSubs} cambios` : `Minutos jugados${sheet.length === 120 ? ' (con alargue)' : ''}`;
+    : match.status === 'live' ? `En cancha ahora · hasta ${sheet.maxSubs} cambios${sheet.extraSubs ? ` (+${sheet.extraSubs} en la prórroga)` : ''}` : `Minutos jugados${sheet.length === 120 ? ' (con alargue)' : ''}`;
   return <section className="match-card-panel match-sheet"><h2>NÓMINA <small>{subtitle}</small></h2>
     <UntrackedNotice match={match}/>
     {sheet.problems?.length > 0 && <p className="match-sheet-warning">⚠️ {sheet.problems.join(' · ')}</p>}

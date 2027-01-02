@@ -57,7 +57,7 @@ function SuspendedModal({ match, onClose }) {
     return <div><h3>{team?.name}</h3>{rows.length ? <ul>{rows.map(item => <li key={item.id}><span aria-hidden="true">🟥</span><EntityLink to="player" id={item.playerId}>{item.playerName}</EntityLink></li>)}</ul> : <p className="empty-copy">Sin suspendidos.</p>}</div>;
   };
   return <Modal title={suspended.length ? 'ANTES DE JUGAR: SUSPENDIDOS' : 'ANTES DE JUGAR'} onClose={onClose}>
-    {match.extraTime && <p className="match-extra-time-note">⏱️ <b>ELIMINACIÓN DIRECTA:</b> crea la sala con <b>PRÓRROGA Y PENALES</b> activados{match.playoffLeg === 2 ? ' (es la vuelta: si el global queda empatado, se define ahí)' : ''}.</p>}
+    {match.extraTime && <p className="match-extra-time-note">⏱️ <b>ELIMINACIÓN DIRECTA:</b> crea la sala con <b>PRÓRROGA Y PENALES</b> activados{match.playoffLeg === 2 ? ' (es la vuelta: si el global queda empatado, se define ahí)' : ''}. En la prórroga hay <b>un cambio extra</b>, el 6.º.</p>}
     {suspended.length > 0 && <div className="match-incidents match-suspended-modal">{side(match.homeTeam)}{side(match.awayTeam)}</div>}
   </Modal>;
 }
